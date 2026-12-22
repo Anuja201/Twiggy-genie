@@ -1,0 +1,22 @@
+# Render Blueprint: one web service serves the Commerce API and the remote MCP server (/mcp).
+services:
+  - type: web
+    name: twiggy-genie-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health/ready
+    autoDeploy: true
+    envVars:
+      - { key: APP_ENV, value: production }
+      - { key: DATABASE_URL, sync: false }          # Supabase connection string
+      - { key: JWT_SECRET_KEY, generateValue: true }
+      - { key: OPENAI_API_KEY, sync: false }
+      - { key: OPENAI_MODEL, value: gpt-4.1 }
+      - { key: MCP_AUTH_REQUIRED, value: "true" }
+      - { key: MCP_SERVER_URL, sync: false }        # https://<service>.onrender.com/mcp
+      - { key: MCP_ALLOWED_HOSTS, sync: false }     # <service>.onrender.com
+      - { key: CORS_ORIGINS, sync: false }          # https://<your-vercel-app>.vercel.app
+      - { key: FRONTEND_URL, sync: false }
+      - { key: BACKEND_URL, sync: false }
+      - { key: ORDER_SIMULATOR_ENABLED, value: "true" }
