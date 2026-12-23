@@ -50,7 +50,10 @@ class McpToolClient:
         self.tools = [{"type": "function", "function": {"name": t.name, "description": t.description or "",
                                                        "parameters": t.input_schema}}
                       for t in listed.tools if t.name in ALLOWED_TOOLS]
+        print("=== GENIE GEMINI TOOL SCHEMAS ===")
+        print(json.dumps(self.tools, indent=2))
         return self
+
 
     async def __aexit__(self, *exc: Any) -> None:
         await self._stack.aclose()

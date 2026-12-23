@@ -8,10 +8,16 @@ from __future__ import annotations
 
 import os
 import secrets
+from pathlib import Path
+from dotenv import load_dotenv
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 from functools import lru_cache
 from typing import Mapping
+
+# Load .env from the Twiggy Genie project root
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+load_dotenv(PROJECT_ROOT / ".env")
 
 _TRUE = {"1", "true", "yes", "on"}
 _FALSE = {"0", "false", "no", "off"}
@@ -112,10 +118,10 @@ class Settings:
         settings = cls(
             environment=environment,
             database_url=normalize_database_url(database_url.strip()),
-            openai_api_key=(env.get("OPENAI_API_KEY") or "").strip() or None,
-            openai_model=env.get("OPENAI_MODEL", "gpt-4.1").strip(),
-            openai_input_cost_per_1m=_num(env, "OPENAI_INPUT_COST_PER_1M_USD", "2.00", float),
-            openai_output_cost_per_1m=_num(env, "OPENAI_OUTPUT_COST_PER_1M_USD", "8.00", float),
+            openai_api_key=(env.get("GEMINI_API_KEY") or env.get("OPENAI_API_KEY") or "").strip() or None,
+            openai_model=env.get("GEMINI_MODEL", "gemini-3.8-flash").strip(),
+            openai_input_cost_per_1m=_num(env, "OPENAI_INPUT_COST_PER_1M_USD", "0", float),
+            openai_output_cost_per_1m=_num(env, "OPENAI_OUTPUT_COST_PER_1M_USD", "0", float),
             jwt_secret_key=secret,
             jwt_algorithm=env.get("JWT_ALGORITHM", "HS256").strip(),
             access_token_expire_minutes=_num(env, "ACCESS_TOKEN_EXPIRE_MINUTES", "1440", int),

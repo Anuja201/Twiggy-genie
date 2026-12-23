@@ -169,8 +169,31 @@ class GenieAgent:
             final_text += text
             if not calls:
                 break
-            messages.append({"role": "assistant", "content": text or None, "tool_calls": [
-                {"id": c["id"], "type": "function", "function": {"name": c["name"], "arguments": c["arguments"]}} for c in calls]})
+            
+            assistant_tool_calls = []
+
+            for c in calls:
+                tool_call = {
+                    "id": c["id"],
+                    "type": "function",
+                    "function": {
+                        "name": c["name"],
+                        "arguments": c["arguments"]
+                    }
+                }
+
+                # Return Gemini's thought signature unchanged.
+                if c.get("extra_content"):
+                    tool_call["extra_content"] = c["extra_content"]
+
+                assistant_tool_calls.append(tool_call)
+
+            messages.append({
+                "role": "assistant",
+                "content": text or None,
+                "tool_calls": assistant_tool_calls
+            })
+
             for c in calls:
                 try:
                     args = json.loads(c["arguments"] or "{}")
