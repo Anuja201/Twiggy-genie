@@ -12,7 +12,7 @@ import pytest
 import uvicorn
 
 from app.agents.genie import GenieAgent, is_affirmative, pending_from_history
-from app.agents.mcp_client import McpToolClient
+from app.agents.mcp_client import McpToolClient, ToolOutcome
 from app.mcp.server import build_mcp_app
 from tests.test_mcp_transport import StubBackend, _free_port
 
@@ -60,6 +60,87 @@ def run_turn(url, token, llm, history, message):
 
 def results(events):
     return [e["data"] for e in events if e["event"] == "tool_result"]
+
+
+class RecordingMCP:
+    """Small MCP double for agent sequencing and same-turn search-cache tests."""
+
+    tools = []
+
+    def __init__(self):
+        self.calls = []
+
+    async def call(self, name, args):
+        self.calls.append((name, dict(args)))
+        data = {
+            "search_restaurants": {"restaurants": [{"id": "R001"}], "total_matches": 1},
+            "get_menu": {"restaurant": {"id": args.get("restaurant_id")}, "dishes": []},
+            "add_to_cart": {"added": {"name": "Paneer", "quantity_in_cart": 1}, "cart": {"total": 100}},
+            "preview_order": {"confirmation_id": "cnf_test", "total": 100, "requires_high_value_ack": False},
+        }.get(name, {})
+        return ToolOutcome(True, data)
+
+
+def run_agent(llm, mcp, history=None, message="find food"):
+    async def go():
+        agent = GenieAgent(llm, mcp, {"diet": "veg", "allergens": [], "city": "Pune", "default_budget": None})
+        events = [ev async for ev in agent.run_turn(history or [], message)]
+        return events, agent
+    return asyncio.run(go())
+
+
+def tool_call(name, args, cid):
+    return {"id": cid, "name": name, "arguments": json.dumps(args)}
+
+
+def test_identical_searches_are_reused_within_turn_and_keep_call_ids():
+    llm = ScriptedLLM([
+        [{"type": "tool_calls", "calls": [
+            {**tool_call("search_restaurants", {"city": "Pune", "cuisine": "South Indian"}, "s1"),
+             "extra_content": {"google": {"thought_signature": "opaque"}}},
+            tool_call("search_restaurants", {"cuisine": "South Indian", "city": "Pune"}, "s2"),
+        ]}],
+        [{"type": "token", "text": "Here are options."}],
+    ])
+    mcp = RecordingMCP()
+    events, _ = run_agent(llm, mcp)
+    assert [name for name, _ in mcp.calls] == ["search_restaurants"]
+    assert [e["data"]["id"] for e in events if e["event"] == "tool_result"] == ["s1", "s2"]
+    assistant_calls = next(m for m in llm.seen_messages[1] if m["role"] == "assistant")
+    assert [c["id"] for c in assistant_calls["tool_calls"]] == ["s1", "s2"]
+    assert assistant_calls["tool_calls"][0]["extra_content"] == {"google": {"thought_signature": "opaque"}}
+
+
+def test_changed_search_filters_call_mcp_again():
+    llm = ScriptedLLM([
+        [{"type": "tool_calls", "calls": [
+            tool_call("search_restaurants", {"city": "Pune", "cuisine": "South Indian"}, "s1"),
+            tool_call("search_restaurants", {"city": "Mumbai", "cuisine": "South Indian"}, "s2"),
+        ]}],
+        [{"type": "token", "text": "Done."}],
+    ])
+    mcp = RecordingMCP()
+    run_agent(llm, mcp)
+    assert len(mcp.calls) == 2
+    assert mcp.calls[0][1]["city"] == "Pune" and mcp.calls[1][1]["city"] == "Mumbai"
+
+
+def test_search_then_menu_and_add_then_preview_workflows_are_preserved():
+    llm = ScriptedLLM([
+        [{"type": "tool_calls", "calls": [tool_call("search_restaurants", {"city": "Pune"}, "s1")]}],
+        [{"type": "tool_calls", "calls": [tool_call("get_menu", {"restaurant_id": "R001"}, "m1")]}],
+        [{"type": "tool_calls", "calls": [tool_call("add_to_cart", {"dish_id": "D0001", "quantity": 1}, "a1")]}],
+        [{"type": "tool_calls", "calls": [tool_call("preview_order", {}, "p1")]}],
+        [{"type": "token", "text": "Please confirm this preview."}],
+    ])
+    mcp = RecordingMCP()
+    events, _ = run_agent(llm, mcp, message="Find food, show the menu, add one and preview")
+    assert [name for name, _ in mcp.calls] == ["search_restaurants", "get_menu", "add_to_cart", "preview_order"]
+    assert [e["data"]["name"] for e in events if e["event"] == "tool_result"] == [
+        "search_restaurants", "get_menu", "add_to_cart", "preview_order"
+    ]
+    assert any(e["event"] == "preview" for e in events)
+    assert "Please confirm" in "".join(e["data"]["text"] for e in events if e["event"] == "token")
 
 
 def test_is_affirmative():

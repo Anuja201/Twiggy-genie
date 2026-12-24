@@ -1,5 +1,6 @@
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { VegMark } from "@/components/ui/VegMark";
+import { FoodArtwork } from "@/components/ui/FoodArtwork";
 import { inr } from "@/lib/format";
 import type { CartItem } from "@/types/api";
 
@@ -15,10 +16,10 @@ const stepBtn =
 
 export function CartItemRow({ item, busy, onQuantity, onRemove }: Props) {
   return (
-    <li className="flex gap-3 py-3">
-      <VegMark type={item.veg_type} className="mt-1" />
+    <li className="flex gap-3 py-4">
+      <FoodArtwork className="h-16 w-16 shrink-0 rounded-xl" />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold text-ink">{item.name}</p>
+        <p className="flex items-start gap-1.5 text-sm font-semibold leading-snug text-ink"><VegMark type={item.veg_type} className="mt-0.5 shrink-0" /><span className="line-clamp-2">{item.name}</span></p>
         <p className="text-xs text-ink-soft">{inr(item.unit_price)} each</p>
         <div className="mt-2 flex items-center gap-2">
           <div className="inline-flex items-center rounded-xl border border-line bg-cream" role="group" aria-label={`Quantity for ${item.name}`}>

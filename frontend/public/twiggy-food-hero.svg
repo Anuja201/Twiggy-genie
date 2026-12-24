@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 760" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="86" y1="64" x2="781" y2="699" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F9E8D2"/><stop offset="1" stop-color="#EBC9A7"/>
+    </linearGradient>
+    <radialGradient id="plate" cx="0" cy="0" r="1" gradientTransform="matrix(0 276 -276 0 450 372)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFFEFA"/><stop offset=".88" stop-color="#F6EFE4"/><stop offset="1" stop-color="#D8BFA2"/>
+    </radialGradient>
+    <linearGradient id="rice" x1="277" y1="280" x2="605" y2="503" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFF6DA"/><stop offset="1" stop-color="#EED7A8"/>
+    </linearGradient>
+    <filter id="shadow" x="81" y="74" width="738" height="667" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="24"/>
+    </filter>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h900v760H0z"/>
+  <circle cx="450" cy="422" r="251" fill="#8E533A" opacity=".18" filter="url(#shadow)"/>
+  <circle cx="450" cy="380" r="276" fill="url(#plate)"/>
+  <circle cx="450" cy="380" r="226" fill="#FFFDF8" stroke="#E6D8C5" stroke-width="3"/>
+  <path fill="url(#rice)" d="M283 356c20-81 106-132 186-110 31-38 104-27 124 15 60-9 110 39 100 93 42 31 42 97-1 126-6 61-75 94-128 63-41 45-112 41-146-8-63 19-126-21-122-84-45-22-54-77-13-105Z"/>
+  <path fill="#D94F32" d="M338 325c31-24 59-26 89-9 17 10 21 31 9 45-17 21-57 25-83 8-19-12-29-30-15-44Zm168 91c34-20 63-17 85 4 15 14 13 35-2 47-21 16-61 12-83-9-16-15-18-31 0-42Zm-51-131c24-11 50-5 61 14 10 17 3 35-16 44-25 12-54 3-62-18-6-15 1-32 17-40Z"/>
+  <path fill="#F0A52E" d="M305 401c32-21 66-15 81 8 12 18 4 39-17 48-25 11-58 2-70-18-9-15-7-30 6-38Zm204-119c27-17 58-12 70 9 11 19 2 40-20 48-27 9-57-2-65-23-6-14 0-27 15-34Zm53 133c20-14 44-10 54 6 9 15 3 31-14 38-20 8-43 0-50-16-5-11-1-22 10-28Z"/>
+  <path fill="#557C43" d="M385 276c8-34 34-53 54-43 14 7 13 26-3 44-17 19-42 27-51 16-4-5-4-11 0-17Zm108 157c13-32 43-45 60-31 12 10 7 29-12 44-21 16-47 17-53 5-3-5-1-12 5-18Zm-90 67c7-27 28-43 45-34 13 7 12 23-2 39-16 17-38 23-45 13-3-5-2-11 2-18Z"/>
+  <path stroke="#FFFDF8" stroke-linecap="round" stroke-width="10" d="m322 367 39 15m142-119 31 16m-18 169 36 12m-164-48 31 12m55 60 27 10"/>
+  <circle cx="450" cy="380" r="226" stroke="#E9DCC9" stroke-width="3"/>
+  <circle cx="130" cy="154" r="10" fill="#E94B35" opacity=".8"/><circle cx="764" cy="219" r="7" fill="#6B8A4B"/><circle cx="724" cy="596" r="11" fill="#E8A72E" opacity=".85"/><path stroke="#8B674E" stroke-linecap="round" stroke-width="3" d="M129 638c18-13 39-14 58-4m523-486c15 5 27 17 31 32" opacity=".35"/>
+</svg>

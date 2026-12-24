@@ -153,6 +153,7 @@ class GenieAgent:
         messages += [{"role": m["role"], "content": m["content"]} for m in history]
         messages.append({"role": "user", "content": user_message})
         final_text = ""
+        search_cache: dict[str, ToolOutcome] = {}
         for _round in range(self.max_rounds):
             self.stats.rounds += 1
             calls: list[dict[str, Any]] = []
@@ -205,7 +206,19 @@ class GenieAgent:
                 yield {"event": "tool_call", "data": {"id": c["id"], "name": name, "label": TOOL_LABELS.get(name, name),
                                                       "arguments": args}}
                 gate = self._gate_place_order(args, pending, turn, history, user_message) if name == "place_order" else None
-                outcome = gate or await self.mcp.call(name, args)
+                if gate is not None:
+                    outcome = gate
+                elif name == "search_restaurants":
+                    # Cache only within this turn: a repeat with exactly the same filters
+                    # reuses the result, while any changed filter gets a fresh MCP call.
+                    cache_key = json.dumps(args, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+                    outcome = search_cache.get(cache_key)
+                    if outcome is None:
+                        outcome = await self.mcp.call(name, args)
+                        if outcome.ok:
+                            search_cache[cache_key] = outcome
+                else:
+                    outcome = await self.mcp.call(name, args)
                 if outcome.ok and name == "preview_order":
                     pending = PendingPreview(outcome.data["confirmation_id"], bool(outcome.data.get("requires_high_value_ack")), turn)
                 if outcome.ok and name in {"place_order", "cancel_order"}:

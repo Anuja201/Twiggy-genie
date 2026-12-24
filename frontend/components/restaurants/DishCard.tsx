@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Clock, Flame, Plus, Star } from "lucide-react";
 import { VegMark } from "@/components/ui/VegMark";
 import { Button } from "@/components/ui/Button";
+import { FoodArtwork } from "@/components/ui/FoodArtwork";
 import { allergenLabel } from "@/lib/constants";
 import { cn, inr } from "@/lib/format";
 import type { DishCard as DishCardData } from "@/types/api";
@@ -30,11 +31,12 @@ export function DishCard({ dish, onAdd, compact }: Props) {
   return (
     <article
       className={cn(
-        "flex gap-3 rounded-xl border border-line bg-paper p-3",
+        "flex gap-3 rounded-2xl border border-line bg-white p-3 transition duration-200 hover:border-saffron/70 hover:shadow-lift",
         !dish.is_available && "opacity-60",
         compact ? "items-start" : "items-stretch",
       )}
     >
+      <FoodArtwork className="h-16 w-16 shrink-0 rounded-xl sm:h-[4.5rem] sm:w-[4.5rem]" />
       <div className="min-w-0 flex-1">
         <div className="flex items-start gap-2">
           <VegMark type={dish.veg_type} className="mt-1" />

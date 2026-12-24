@@ -89,6 +89,8 @@ python ../scripts/import_dataset.py            # --format csv to use the CSV fil
 
 ## 15–17. Backend, MCP server and frontend startup
 ```bash
+.venv\Scripts\activate.bat
+docker start twiggy-db
 cd backend && uvicorn app.main:app --reload --port 8000   # REST API + MCP at http://localhost:8000/mcp (one process)
 cd frontend && echo "NEXT_PUBLIC_API_URL=http://localhost:8000" > .env.local && npm run dev   # http://localhost:3000
 ```
@@ -174,3 +176,22 @@ Render's free tier sleeps and the order simulator pauses while it sleeps (state 
 
 ## 29. Future improvements
 OAuth 2.1 for `/mcp`; rate limiting; real Maps ETA; per-dish availability feed; Redis-backed pub/sub for order events; multi-restaurant carts; payment integration; Playwright end-to-end tests.
+
+
+4. Follow this startup order every time
+1. Start Docker Desktop
+   
+   Make sure Docker is running.
+2. Start PostgreSQL
+   docker start twiggy-db
+3. Start backend
+   cd /d D:\Anuja\Projects\twiggy-genie
+   .venv\Scripts\activate
+   cd backend
+   uvicorn app.main:app --reload --port 8000
+4. Start frontend in another CMD
+   cd /d D:\Anuja\Projects\twiggy-genie\frontend
+   npm run dev
+5. Open your application
+   
+   http://localhost:3000

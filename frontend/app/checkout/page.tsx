@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Clock, MapPin, RefreshCw, ShieldCheck } from "lucide-react";
+import { Clock, MapPin, RefreshCw, ShieldCheck, Store } from "lucide-react";
 import { PriceBreakdown } from "@/components/cart/PriceBreakdown";
 import { OrderItems } from "@/components/orders/OrderItems";
 import { PageShell } from "@/components/ui/AppHeader";
@@ -111,9 +111,9 @@ function CheckoutContent() {
           {loadError ?? "Something went wrong."}
         </ErrorBanner>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
-          <section className="card p-5" aria-label="Order summary">
-            <h2 className="font-display text-xl font-semibold">{preview.restaurant.name}</h2>
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_23rem] lg:items-start">
+          <section className="card p-5 sm:p-6" aria-label="Order summary">
+            <div className="flex items-center gap-3 border-b border-line pb-4"><span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-cream text-chili"><Store className="h-5 w-5" aria-hidden="true" /></span><div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-chili-dark">Your order from</p><h2 className="mt-0.5 font-display text-xl font-semibold">{preview.restaurant.name}</h2></div></div>
             <div className="mt-3">
               <OrderItems items={preview.items} />
             </div>
@@ -135,10 +135,11 @@ function CheckoutContent() {
             </div>
           </section>
 
-          <aside className="card h-fit space-y-4 p-5" aria-label="Confirm order">
+          <aside className="card h-fit space-y-4 border-saffron/50 p-5 sm:p-6 lg:sticky lg:top-28" aria-label="Confirm order">
+            <div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-chili-dark">Final check</p><h2 className="mt-1 font-display text-xl font-semibold">Review and confirm</h2><p className="mt-1 text-xs leading-5 text-ink-soft">Your order is not placed until you choose the button below.</p></div>
             <PriceBreakdown subtotal={preview.subtotal} charges={preview.charges} total={preview.total} />
 
-            <p
+              <p
               className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium ${
                 expired || needsRegen ? "bg-chili-soft text-chili-dark" : "bg-saffron-soft text-saffron-dark"
               }`}

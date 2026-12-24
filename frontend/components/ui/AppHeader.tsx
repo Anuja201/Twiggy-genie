@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { LogOut } from "lucide-react";
+import { ArrowLeft, LogOut } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/format";
@@ -20,10 +20,10 @@ export function AppHeader() {
   const pathname = usePathname();
   const { logout } = useAuth();
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-cream/90 backdrop-blur">
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
+    <header className="sticky top-0 z-30 border-b border-line bg-cream/95 backdrop-blur-xl">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
         <Logo href="/genie" />
-        <nav aria-label="Main" className="flex items-center gap-1">
+        <nav aria-label="Main" className="order-3 flex w-full items-center gap-1 overflow-x-auto pb-0.5 sm:order-none sm:w-auto sm:pb-0">
           {LINKS.map((l) => {
             const active = pathname === l.href || pathname.startsWith(`${l.href}/`);
             return (
@@ -32,8 +32,8 @@ export function AppHeader() {
                 href={l.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors",
-                  active ? "bg-saffron-soft text-ink" : "text-ink-soft hover:bg-saffron-soft hover:text-ink",
+                  "shrink-0 rounded-full px-3 py-2 text-xs font-semibold transition-colors sm:px-3.5 sm:text-sm",
+                  active ? "bg-ink text-cream shadow-lift" : "text-ink-soft hover:bg-paper hover:text-ink",
                 )}
               >
                 {l.label}
@@ -44,7 +44,7 @@ export function AppHeader() {
             type="button"
             onClick={() => void logout()}
             aria-label="Log out"
-            className="ml-1 rounded-lg p-2 text-ink-soft hover:bg-chili-soft hover:text-chili-dark"
+            className="rounded-full p-2 text-ink-soft transition hover:bg-chili-soft hover:text-chili-dark"
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -58,10 +58,12 @@ export function PageShell({ title, subtitle, children }: { title: string; subtit
   return (
     <>
       <AppHeader />
-      <main className="mx-auto max-w-5xl px-4 py-8">
-        <h1 className="font-display text-3xl font-semibold">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-ink-soft">{subtitle}</p>}
-        <div className="mt-6">{children}</div>
+      <main className="mx-auto w-full max-w-6xl px-4 py-7 sm:px-6 sm:py-10">
+        <div className="mb-6 flex items-end justify-between gap-4 border-b border-line/80 pb-5 sm:mb-8 sm:pb-6">
+          <div><p className="mb-1 text-[11px] font-bold uppercase tracking-[0.16em] text-chili-dark">Twiggy Genie</p><h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>{subtitle && <p className="mt-2 max-w-2xl text-sm leading-6 text-ink-soft">{subtitle}</p>}</div>
+          <Link href="/genie" className="hidden items-center gap-1.5 rounded-full border border-line bg-paper px-3.5 py-2 text-xs font-semibold text-ink-soft transition hover:border-chili hover:text-chili-dark sm:inline-flex"><ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" /> Back to Genie</Link>
+        </div>
+        <div>{children}</div>
       </main>
     </>
   );

@@ -54,7 +54,7 @@ function ProfileForm({ user }: { user: Me }) {
 
   return (
     <form onSubmit={submit} className="card space-y-5 p-5" aria-label="Edit profile">
-      <h2 className="font-display text-xl font-semibold">Your preferences</h2>
+      <div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-chili-dark">Personalize your search</p><h2 className="mt-1 font-display text-xl font-semibold">Your preferences</h2><p className="mt-1 text-sm leading-5 text-ink-soft">Genie uses these details to tailor restaurant and dish results.</p></div>
       {error && <ErrorBanner>{error}</ErrorBanner>}
       <TextField label="Email" value={user.email} disabled readOnly />
       <div className="grid gap-4 sm:grid-cols-2">
@@ -175,7 +175,7 @@ function Addresses({ defaultCity }: { defaultCity: string }) {
   return (
     <section className="card space-y-4 p-5" aria-label="Addresses">
       <div className="flex items-center justify-between">
-        <h2 className="font-display text-xl font-semibold">Delivery addresses</h2>
+        <div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-chili-dark">Where to bring it</p><h2 className="mt-1 font-display text-xl font-semibold">Delivery addresses</h2></div>
         {editing !== "new" && (
           <Button size="sm" variant="secondary" onClick={() => setEditing("new")}>
             <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add
@@ -217,8 +217,8 @@ function Addresses({ defaultCity }: { defaultCity: string }) {
                 />
               </li>
             ) : (
-              <li key={a.id} className="flex items-start gap-3 rounded-xl border border-line p-3">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-chili" aria-hidden="true" />
+              <li key={a.id} className="flex items-start gap-3 rounded-2xl border border-line bg-paper p-3.5 transition hover:border-saffron/70">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-chili shadow-sm"><MapPin className="h-4 w-4" aria-hidden="true" /></span>
                 <div className="min-w-0 flex-1 text-sm">
                   <p className="flex items-center gap-2 font-semibold">
                     {a.label}
@@ -262,10 +262,16 @@ function ProfileContent() {
   return (
     <PageShell title="Profile" subtitle="Your diet and allergens are applied to every search.">
       {user && (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <>
+        <section className="mb-6 flex items-center gap-4 rounded-2xl border border-line bg-ink p-5 text-cream sm:p-6" aria-label="Account summary">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-saffron text-lg font-bold text-ink">{user.name.trim().charAt(0).toUpperCase()}</span>
+          <div className="min-w-0"><p className="font-display text-xl font-semibold">{user.name}</p><p className="mt-0.5 truncate text-sm text-cream/70">{user.email}</p><p className="mt-2 text-xs font-medium text-saffron">Delivery city · {user.city}</p></div>
+        </section>
+        <div className="grid gap-5 lg:grid-cols-2">
           <ProfileForm user={user} />
           <Addresses defaultCity={user.city} />
         </div>
+        </>
       )}
     </PageShell>
   );

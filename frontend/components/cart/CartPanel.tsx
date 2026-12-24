@@ -17,8 +17,8 @@ export function CartPanel({ cartApi }: { cartApi: CartApi }) {
   return (
     <section aria-label="Your cart" className="flex h-full min-h-0 flex-col">
       <header className="border-b border-line px-5 py-4 pr-12 lg:pr-5">
-        <h2 className="font-display text-lg font-semibold">Your cart</h2>
-        {cart?.restaurant && <p className="text-sm text-ink-soft">from {cart.restaurant.name}</p>}
+        <div className="flex items-center justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-chili-dark">Your order</p><h2 className="font-display text-xl font-semibold">Your cart</h2></div><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-cream text-chili"><ShoppingBag className="h-4 w-4" aria-hidden="true" /></span></div>
+        {cart?.restaurant && <p className="mt-2 truncate rounded-lg bg-cream px-3 py-2 text-xs font-medium text-ink-soft">Items from <span className="font-semibold text-ink">{cart.restaurant.name}</span></p>}
       </header>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-5 py-3">
@@ -58,7 +58,7 @@ export function CartPanel({ cartApi }: { cartApi: CartApi }) {
                 />
               ))}
             </ul>
-            <div className="mt-3 space-y-4 pb-3">
+            <div className="mt-4 space-y-4 rounded-2xl border border-line bg-white p-4 pb-4 shadow-sm">
               <PriceBreakdown subtotal={cart.subtotal} charges={cart.charges} total={cart.total} />
               <CartStatus cart={cart} />
             </div>
@@ -67,7 +67,7 @@ export function CartPanel({ cartApi }: { cartApi: CartApi }) {
       </div>
 
       {!empty && cart && (
-        <footer className="space-y-2 border-t border-line p-4">
+        <footer className="space-y-2 border-t border-line bg-paper/70 p-4">
           <Link href="/checkout" className={buttonClass("primary", "lg", "w-full")}>
             Preview order
           </Link>

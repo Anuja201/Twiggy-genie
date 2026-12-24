@@ -46,8 +46,10 @@ function CartContent() {
           />
         </div>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
-          <ul className="card divide-y divide-line px-5 py-2">
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start">
+          <section className="card p-4 sm:p-5" aria-label="Cart items">
+            <div className="mb-2 flex items-center justify-between border-b border-line pb-3"><div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-chili-dark">From one restaurant</p><h2 className="mt-1 font-display text-lg font-semibold">{cart.restaurant?.name ?? "Your selected dishes"}</h2></div><ShoppingBag className="h-5 w-5 text-chili" aria-hidden="true" /></div>
+            <ul className="divide-y divide-line">
             {cart.items.map((it) => (
               <CartItemRow
                 key={it.dish_id}
@@ -57,8 +59,10 @@ function CartContent() {
                 onRemove={(id) => void removeItem(id)}
               />
             ))}
-          </ul>
-          <aside className="card h-fit space-y-4 p-5" aria-label="Order summary">
+            </ul>
+          </section>
+          <aside className="card h-fit space-y-4 p-5 lg:sticky lg:top-28" aria-label="Order summary">
+            <div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-chili-dark">Ready when you are</p><h2 className="mt-1 font-display text-xl font-semibold">Order summary</h2></div>
             <PriceBreakdown subtotal={cart.subtotal} charges={cart.charges} total={cart.total} />
             <CartStatus cart={cart} />
             <Link

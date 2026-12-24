@@ -19,7 +19,7 @@ export function OrderStepper({ order }: { order: OrderView }) {
           This order was cancelled{timeFor("CANCELLED") ? ` at ${formatTime(timeFor("CANCELLED") as string)}` : ""}.
         </p>
       )}
-      <ol className="grid gap-4 sm:grid-cols-5 sm:gap-2" aria-label="Order progress">
+      <ol className="grid gap-3 rounded-2xl bg-cream/70 p-4 sm:grid-cols-5 sm:gap-2 sm:p-5" aria-label="Order progress">
         {ORDER_STEPS.map((step, i) => {
           const done = cancelled ? reached(step) : i < currentIdx || order.status === "DELIVERED";
           const current = !cancelled && i === currentIdx && order.status !== "DELIVERED";
@@ -28,12 +28,12 @@ export function OrderStepper({ order }: { order: OrderView }) {
             <li
               key={step}
               aria-current={current ? "step" : undefined}
-              className="relative flex items-center gap-3 sm:flex-col sm:items-start sm:gap-2"
+              className="relative flex items-center gap-3 rounded-xl sm:flex-col sm:items-start sm:gap-2"
             >
               <div className="flex items-center sm:w-full">
                 <span
                   className={cn(
-                    "relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 text-xs font-bold",
+                    "relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 text-xs font-bold shadow-sm",
                     done && "border-leaf bg-leaf text-white",
                     current && "border-chili bg-chili text-white",
                     !done && !current && "border-line bg-paper text-ink-soft",

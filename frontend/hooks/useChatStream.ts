@@ -19,7 +19,7 @@ export interface ToolStep {
   id: string;
   name: string;
   label: string;
-  status: "running" | "done" | "error";
+  status: "running" | "done" | "error" | "interrupted";
   summary?: string;
 }
 
@@ -190,6 +190,7 @@ export function useChatStream({ onCartChanged, onConversationSaved }: Options) {
       setBusy(true);
       const ctrl = new AbortController();
       abortRef.current = ctrl;
+      let receivedDone = false;
       try {
         const res = await openStream(api.chatPath, {
           method: "POST",
@@ -197,17 +198,31 @@ export function useChatStream({ onCartChanged, onConversationSaved }: Options) {
           signal: ctrl.signal,
         });
         for await (const frame of readSSE(res.body as ReadableStream<Uint8Array>)) {
+          if (frame.event === "done") receivedDone = true;
           handleFrame(aid, frame);
         }
+        if (!receivedDone) {
+          patch(aid, (m) => ({
+            ...m,
+            error: ctrl.signal.aborted ? "Response stopped before it finished." : "Connection interrupted before Genie finished responding.",
+            tools: m.tools.map((t) => (t.status === "running" ? { ...t, status: "interrupted", summary: "Stream interrupted" } : t)),
+          }));
+        }
       } catch (e) {
-        if (!(e instanceof DOMException && e.name === "AbortError")) {
+        if (ctrl.signal.aborted || (e instanceof DOMException && e.name === "AbortError")) {
+          patch(aid, (m) => ({
+            ...m,
+            error: "Response stopped before it finished.",
+            tools: m.tools.map((t) => (t.status === "running" ? { ...t, status: "interrupted", summary: "Stopped" } : t)),
+          }));
+        } else {
           patch(aid, (m) => ({ ...m, error: getErrorMessage(e) }));
         }
       } finally {
         patch(aid, (m) => ({
           ...m,
           streaming: false,
-          tools: m.tools.map((t) => (t.status === "running" ? { ...t, status: "error", summary: t.summary ?? "Stopped before finishing" } : t)),
+          tools: m.tools.map((t) => (t.status === "running" ? { ...t, status: "interrupted", summary: t.summary ?? "Stream interrupted" } : t)),
         }));
         setBusy(false);
         if (abortRef.current === ctrl) abortRef.current = null;

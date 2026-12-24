@@ -35,14 +35,14 @@ function Sidebar({ items, loading, error, activeId, onNew, onPick }: SidebarProp
         <button
           type="button"
           onClick={onNew}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-chili px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-chili-dark"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-chili px-4 py-3 text-sm font-semibold text-white shadow-lift transition duration-200 hover:-translate-y-0.5 hover:bg-chili-dark hover:shadow-pop"
         >
           <MessageSquarePlus className="h-4 w-4" aria-hidden="true" />
           New conversation
         </button>
       </div>
-      <nav aria-label="Conversation history" className="mt-4 min-h-0 flex-1 overflow-y-auto px-3">
-        <p className="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-ink-soft">History</p>
+      <nav aria-label="Conversation history" className="mt-5 min-h-0 flex-1 overflow-y-auto px-3">
+        <p className="px-2 pb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-ink-soft">Recent conversations</p>
         {loading ? (
           <p className="px-2 py-2 text-sm text-ink-soft">Loading...</p>
         ) : error ? (
@@ -60,8 +60,8 @@ function Sidebar({ items, loading, error, activeId, onNew, onPick }: SidebarProp
                   onClick={() => onPick(c.id)}
                   aria-current={c.id === activeId ? "true" : undefined}
                   className={cn(
-                    "w-full truncate rounded-lg px-2.5 py-2 text-left text-sm transition-colors",
-                    c.id === activeId ? "bg-saffron-soft font-medium text-ink" : "text-ink-soft hover:bg-saffron-soft/60 hover:text-ink",
+                    "w-full truncate rounded-xl px-3 py-2.5 text-left text-sm transition-colors",
+                    c.id === activeId ? "bg-cream font-semibold text-ink ring-1 ring-line" : "text-ink-soft hover:bg-cream hover:text-ink",
                   )}
                 >
                   {c.title || "Untitled"}
@@ -71,7 +71,7 @@ function Sidebar({ items, loading, error, activeId, onNew, onPick }: SidebarProp
           </ul>
         )}
       </nav>
-      <div className="space-y-1 border-t border-line p-3">
+      <div className="space-y-1 border-t border-line bg-paper/70 p-3">
         <Link
           href="/profile"
           className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-ink-soft hover:bg-saffron-soft hover:text-ink"
@@ -134,12 +134,12 @@ function GenieApp() {
 
   return (
     <div className="flex h-[100dvh] overflow-hidden">
-      <aside className="hidden w-72 shrink-0 border-r border-line bg-paper/70 lg:block" aria-label="Sidebar">
+      <aside className="hidden w-64 shrink-0 border-r border-line bg-paper/80 xl:w-72 lg:block" aria-label="Sidebar">
         {sidebar}
       </aside>
 
       <main className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between border-b border-line px-3 py-2 lg:hidden">
+        <header className="flex items-center justify-between border-b border-line bg-paper/80 px-3 py-2 lg:hidden">
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
@@ -171,7 +171,7 @@ function GenieApp() {
         </div>
       </main>
 
-      <aside className="hidden w-[22rem] shrink-0 border-l border-line bg-paper/70 lg:block" aria-label="Cart">
+      <aside className="hidden w-[21rem] shrink-0 border-l border-line bg-paper/80 xl:w-[24rem] lg:block" aria-label="Cart">
         <CartPanel cartApi={cartApi} />
       </aside>
 

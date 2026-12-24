@@ -37,8 +37,8 @@ export function Composer({ busy, onSend, onStop }: Props) {
   };
 
   return (
-    <form onSubmit={submit} className="border-t border-line bg-cream/90 p-3 sm:p-4">
-      <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-2xl border border-line bg-paper p-2 shadow-lift focus-within:border-chili focus-within:ring-2 focus-within:ring-chili/25">
+    <form onSubmit={submit} className="border-t border-line bg-cream/90 p-3 backdrop-blur-xl sm:p-4">
+      <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-[1.35rem] border border-line bg-white p-2 shadow-lift transition focus-within:border-chili focus-within:ring-2 focus-within:ring-chili/20 sm:p-2.5">
         <label htmlFor="composer" className="sr-only">
           Message the genie
         </label>
@@ -50,7 +50,7 @@ export function Composer({ busy, onSend, onStop }: Props) {
           onChange={(e) => setText(e.target.value)}
           onKeyDown={onKey}
           placeholder="What are you craving?"
-          className="max-h-40 min-h-[2.5rem] flex-1 resize-none bg-transparent px-2 py-2 text-sm outline-none placeholder:text-ink-soft/60"
+          className="max-h-40 min-h-[2.7rem] flex-1 resize-none bg-transparent px-2.5 py-2.5 text-sm leading-6 outline-none placeholder:text-ink-soft/60"
         />
         {busy ? (
           <Button variant="secondary" onClick={onStop} aria-label="Stop generating">
@@ -64,7 +64,7 @@ export function Composer({ busy, onSend, onStop }: Props) {
           </Button>
         )}
       </div>
-      <p className="mx-auto mt-1.5 max-w-3xl px-1 text-[11px] text-ink-soft">Enter to send, Shift+Enter for a new line. Orders are only placed after you confirm.</p>
+      <p className="mx-auto mt-2 flex max-w-3xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 text-[10px] text-ink-soft sm:text-[11px]"><span>Enter to send · Shift+Enter for a new line</span><span>Orders are placed only after you confirm.</span></p>
     </form>
   );
 }

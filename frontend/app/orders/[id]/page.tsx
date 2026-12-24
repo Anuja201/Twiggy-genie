@@ -49,7 +49,7 @@ function OrderDetail({ id }: { id: string }) {
         </ErrorBanner>
       ) : (
         <div className="space-y-6">
-          <section className="card p-5" aria-label="Order status">
+          <section className="card overflow-hidden p-5 sm:p-6" aria-label="Order status">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h2 className="font-display text-2xl font-semibold">{order.restaurant.name}</h2>
@@ -68,7 +68,7 @@ function OrderDetail({ id }: { id: string }) {
             <p className="sr-only" role="status" aria-live="polite">
               Order status: {statusLabel(order.status)}
             </p>
-            <div className="mt-6">
+            <div className="mt-5">
               <OrderStepper order={order} />
             </div>
             {error && (
@@ -87,16 +87,16 @@ function OrderDetail({ id }: { id: string }) {
           </section>
 
           <div className="grid gap-6 md:grid-cols-2">
-            <section className="card p-5" aria-label="Items">
-              <h3 className="mb-2 font-display text-lg font-semibold">Items</h3>
+            <section className="card p-5 sm:p-6" aria-label="Items">
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-chili-dark">Your selection</p><h3 className="mb-2 mt-1 font-display text-xl font-semibold">Items</h3>
               <OrderItems items={order.items} />
               <div className="mt-3">
                 <PriceBreakdown subtotal={order.subtotal} charges={order.charges} total={order.total} />
               </div>
             </section>
             <div className="space-y-6">
-              <section className="card p-5" aria-label="Delivery address">
-                <h3 className="mb-2 font-display text-lg font-semibold">Delivering to</h3>
+              <section className="card p-5 sm:p-6" aria-label="Delivery address">
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-chili-dark">Drop-off</p><h3 className="mb-2 mt-1 font-display text-lg font-semibold">Delivering to</h3>
                 <p className="flex items-start gap-2 text-sm text-ink-soft">
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>
@@ -106,8 +106,8 @@ function OrderDetail({ id }: { id: string }) {
                   </span>
                 </p>
               </section>
-              <section className="card p-5" aria-label="History">
-                <h3 className="mb-2 font-display text-lg font-semibold">History</h3>
+              <section className="card p-5 sm:p-6" aria-label="History">
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-chili-dark">Updates</p><h3 className="mb-2 mt-1 font-display text-lg font-semibold">Order history</h3>
                 <ol className="space-y-2 text-sm">
                   {[...order.history].reverse().map((h, i) => (
                     <li key={`${h.to_status}-${h.changed_at}-${i}`} className="flex justify-between gap-3">

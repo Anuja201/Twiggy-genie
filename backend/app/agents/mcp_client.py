@@ -48,10 +48,8 @@ class McpToolClient:
             raise McpUnavailable(f"Cannot reach the ordering service: {exc}") from exc
         # Only the eight commerce tools are exposed to the model, with the server's own schemas.
         self.tools = [{"type": "function", "function": {"name": t.name, "description": t.description or "",
-                                                       "parameters": t.input_schema}}
-                      for t in listed.tools if t.name in ALLOWED_TOOLS]
-        print("=== GENIE GEMINI TOOL SCHEMAS ===")
-        print(json.dumps(self.tools, indent=2))
+                                                        "parameters": t.input_schema}}
+                    for t in listed.tools if t.name in ALLOWED_TOOLS]
         return self
 
 

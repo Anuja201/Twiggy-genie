@@ -56,7 +56,7 @@ export function MessageBubble({ message, onAddDish }: Props) {
   if (message.role === "user") {
     return (
       <div className="flex justify-end">
-        <p className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-chili px-4 py-2.5 text-sm text-white">
+        <p className="max-w-[88%] whitespace-pre-wrap break-words rounded-[1.35rem] rounded-br-md bg-chili px-4 py-3 text-sm leading-6 text-white shadow-lift sm:max-w-[78%]">
           {message.content}
         </p>
       </div>
@@ -65,16 +65,17 @@ export function MessageBubble({ message, onAddDish }: Props) {
 
   const waiting = message.streaming && !message.content && message.tools.length === 0;
   return (
-    <div className="flex gap-3">
-      <LampMark className="mt-1 h-7 w-7 shrink-0" />
+    <div className="flex gap-2.5 sm:gap-3">
+      <LampMark className="mt-0.5 h-8 w-8 shrink-0" />
       <div className="min-w-0 flex-1 space-y-3">
         <div>
+          <p className="mb-1.5 flex items-center gap-2 text-[11px] font-semibold text-ink-soft"><span className="text-ink">Genie</span><span aria-hidden="true" className="h-1 w-1 rounded-full bg-line" />Food assistant</p>
           <ToolTrace steps={message.tools} />
           {(message.content || waiting) && (
             <div
               aria-live="polite"
               aria-busy={message.streaming || undefined}
-              className="whitespace-pre-wrap break-words rounded-2xl rounded-tl-md border border-line bg-paper px-4 py-2.5 text-sm leading-relaxed"
+              className="whitespace-pre-wrap break-words rounded-[1.35rem] rounded-tl-md border border-line bg-white px-4 py-3 text-sm leading-6 shadow-lift sm:px-5"
             >
               {message.content}
               {message.streaming && (
