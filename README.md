@@ -2,186 +2,150 @@
 
 ### Your AI Food Companion — Discover, Decide & Order with Just a Conversation.
 
-\<p align="center">   \<strong>From food cravings to your next meal, all through natural conversation.\</strong> \</p>
+<p align="center">
+  <strong>From food cravings to your next meal, all through natural conversation.</strong>
+</p>
 
-\<p align="center">   An AI-powered food discovery and ordering platform built with FastAPI, Next.js, PostgreSQL and the Model Context Protocol (MCP). \</p>
-
-\<p align="center">   \<img src="[https://img.shields.io/badge/AI-Powered-orange?style=for-the-badge](https://img.shields.io/badge/AI-Powered-orange?style=for-the-badge)" />   \<img src="[https://img.shields.io/badge/MCP-Enabled-blue?style=for-the-badge](https://img.shields.io/badge/MCP-Enabled-blue?style=for-the-badge)" />   \<img src="[https://img.shields.io/badge/Python-FastAPI-green?style=for-the-badge](https://img.shields.io/badge/Python-FastAPI-green?style=for-the-badge)" />   \<img src="[https://img.shields.io/badge/Next.js-Frontend-black?style=for-the-badge](https://img.shields.io/badge/Next.js-Frontend-black?style=for-the-badge)" />   \<img src="[https://img.shields.io/badge/PostgreSQL-Database-336791?style=for-the-badge](https://img.shields.io/badge/PostgreSQL-Database-336791?style=for-the-badge)" /> \</p>
+<p align="center">
+  An AI-powered food discovery and ordering platform built with FastAPI, Next.js, PostgreSQL and the Model Context Protocol (MCP).
+</p>
 
 ---
 
-## 🚀 The Idea
+## 🚀 What is Twiggy Genie?
 
-Imagine opening a food app and simply saying:
+Twiggy Genie is a conversational food discovery and ordering application. Instead of navigating multiple filters and restaurant menus, customers can describe what they want in everyday language.
+
+For example:
 
 - "Find vegetarian food under ₹400."
 - "I want something spicy for dinner."
-- "Suggest the best restaurants in Pune."
+- "Suggest restaurants in Pune."
 - "Show me dishes without peanuts."
 - "Add two paneer dishes to my cart."
 
-Instead of navigating through multiple screens and filters, you simply talk to **Twiggy Genie**.
+Twiggy Genie interprets the request, discovers matching restaurants and dishes, and helps the customer move from recommendations to a reviewed order.
 
-Twiggy understands your food preferences, searches restaurants, discovers matching dishes, helps build your cart and guides you through a secure ordering process.
-
-**It's not just another food ordering interface. It's a conversational food discovery and ordering experience.**
+**The core idea:** AI makes food discovery conversational, while the backend remains responsible for important business rules and order validation.
 
 ## 🎯 The Problem
 
-Traditional food ordering applications often require customers to:
+Traditional food ordering applications often require customers to browse many restaurants, apply filters manually, compare menus, and remember dietary restrictions.
 
-- Browse through hundreds of restaurants.
-- Manually apply dietary and price filters.
-- Open multiple menus to compare dishes.
-- Remember dietary restrictions and allergens.
-- Navigate several screens to complete an order.
+Conversational AI can simplify this experience, but it also introduces risks:
 
-Conversational AI makes food discovery easier, but it also introduces important risks.
-
-An AI assistant might:
-
-- Ignore a customer's allergy.
-- Recommend dishes outside their budget.
-- Follow malicious instructions hidden in restaurant descriptions.
-- Place an order without explicit customer approval.
+- An assistant may overlook an allergy or dietary restriction.
+- Recommendations may not respect the customer's budget.
+- Untrusted restaurant descriptions may contain prompt-injection instructions.
+- An assistant may claim an order was placed without valid customer approval.
 
 ## 💡 Our Solution
 
-Twiggy Genie combines conversational AI with backend-enforced business rules.
+Twiggy Genie combines a conversational AI agent with a backend-controlled commerce system.
 
-Customers can describe what they want in natural language. The AI interprets the request and uses the same commerce backend that powers the application and its MCP integrations.
+The AI interprets customer requests and helps discover relevant food. Backend services validate the important operations, including dietary filtering, pricing, user access, cart validation, and order confirmation.
 
-**The important difference:** AI handles conversation and discovery, while the backend enforces security, dietary restrictions, pricing rules and order confirmation.
+This separation means that a conversational response alone cannot authorize an order.
 
 ## ✨ Key Features
 
-### 🤖 1. Conversational AI Food Assistant
+### 🤖 Conversational AI Food Assistant
 
 - Understands natural-language food requests.
 - Recommends restaurants and matching dishes.
-- Handles follow-up questions through conversation history.
-- Supports food preferences, budget and dietary requirements.
-- Streams responses through Server-Sent Events (SSE).
+- Supports follow-up questions using conversation context.
+- Handles food preferences, budget, and dietary requirements.
+- Streams chat responses using Server-Sent Events (SSE).
 
-### 🍕 2. Intelligent Restaurant Discovery
+### 🍕 Restaurant and Dish Discovery
 
-- Search across a catalog of 120 restaurants.
-- Explore 3,000 dishes.
-- Filter by city, cuisine, dietary preference and price.
-- Discover dishes using spice level, ratings, preparation time and keywords.
-- Receive restaurant and dish recommendations based on customer requests.
+- Search a supplied catalog of 120 restaurants and 3,000 dishes.
+- Filter by city, cuisine, dietary preference, and price.
+- Explore dish information such as spice level, ratings, and preparation time where available.
+- Receive recommendations based on the customer's request.
 
-### 🥗 3. Dietary & Allergen Protection
+### 🥗 Dietary and Allergen Awareness
 
-- Vegetarian, egg and non-vegetarian filtering.
+- Vegetarian, egg, and non-vegetarian filtering.
 - Jain-friendly dish identification.
 - Allergen-aware recommendations.
 - Budget validation.
-- Unknown allergen information is treated cautiously for allergic customers.
+- Cautious handling of unknown allergen information for customers with allergies.
 
-### 🛒 4. Conversational Cart & Ordering
+### 🛒 Cart and Ordering
 
-- Discover dishes directly from chat.
-- Add items to the cart.
-- Review quantities and prices.
-- Preview the order before placing it.
+- Add dishes from the discovery experience.
+- Review cart items, quantities, and prices.
+- Preview an order before placing it.
 - Track order status and cancel eligible orders.
 
-### 🔐 5. Secure Order Confirmation
+### 🔐 Backend-Enforced Order Confirmation
 
-Ordering is not controlled by the AI's promises.
+The backend—not the AI's conversational promise—controls order placement.
 
-The backend enforces:
+The documented safeguards include:
 
 - Explicit customer confirmation.
-- Single-use, expiring confirmation IDs.
+- Single-use, expiring confirmation identifiers.
 - Cart-version validation.
 - User-specific order isolation.
 - Additional acknowledgement for orders above ₹2,000.
 
-### 🔌 6. MCP Integration
+### 🔌 Model Context Protocol (MCP)
 
-Twiggy Genie exposes its commerce capabilities through a remote Model Context Protocol server.
+Twiggy Genie exposes commerce capabilities through an MCP server.
 
-The same backend tools can be used by:
-
-- Twiggy Genie web application.
-- Claude Desktop.
-- Cursor.
-- MCP Inspector.
-- Other compatible MCP clients that support the server's authentication mechanism.
+The same commerce tools can be accessed by the web application and compatible MCP clients, subject to the server's authentication requirements.
 
 **One commerce backend. Multiple AI clients. Shared business rules.**
 
-## 🧠 How It Works
+## 🧭 How It Works
 
-```mermaid
-flowchart TD
-    A[Customer] --> B[Twiggy Genie Chat]
-    B --> C[AI Agent]
-    C --> D[MCP Tools]
-    D --> E[Commerce Service Layer]
-    E --> F[Business Rules and Security]
-    F --> G[(PostgreSQL / Supabase)]
-    G --> E
-    E --> C
-    C --> H[Restaurant Recommendations]
-    H --> I[Cart and Order Preview]
-    I --> J[Customer Confirmation]
-    J --> K[Secure Order Placement]
-```
-
-### The ordering journey
-
-1. **Ask:** Customer describes their craving.
-2. **Understand:** AI interprets the request and relevant preferences.
-3. **Discover:** Restaurant and dish search runs through the commerce backend.
-4. **Recommend:** Matching restaurants and dishes are presented in chat.
-5. **Select:** Customer adds dishes to their cart.
-6. **Preview:** Backend validates the order.
-7. **Confirm:** Customer explicitly approves the order.
-8. **Place:** Backend revalidates and securely places the order.
+1. **Ask:** The customer describes a craving or food requirement.
+2. **Understand:** The AI interprets the request and relevant preferences.
+3. **Discover:** The backend searches the restaurant and dish catalog.
+4. **Recommend:** Matching restaurants and dishes are presented to the customer.
+5. **Select:** The customer adds items to the cart.
+6. **Preview:** The backend validates the proposed order.
+7. **Confirm:** The customer explicitly approves the order.
+8. **Place:** The backend revalidates and processes the order.
 
 ## 🛡️ Security by Design
 
-AI should not be responsible for enforcing critical commerce rules.
+| Security area        | Intended backend protection                            |
+| -------------------- | ------------------------------------------------------ |
+| Dietary restrictions | Validate recommendations against dish information      |
+| Allergens            | Treat unknown allergen information cautiously          |
+| Budget               | Apply budget constraints during discovery and ordering |
+| User identity        | Derive identity from verified authentication           |
+| Prompt injection     | Treat restaurant descriptions as untrusted input       |
+| Order confirmation   | Require explicit customer approval                     |
+| Confirmation reuse   | Use single-use, expiring confirmation identifiers      |
+| High-value orders    | Require additional acknowledgement above ₹2,000        |
 
-Twiggy Genie places these rules in backend code:
-
-| Security area        | Backend protection                                 |
-| -------------------- | -------------------------------------------------- |
-| Dietary restrictions | Validated against dish information                 |
-| Allergens            | Unsafe or unknown information handled cautiously   |
-| Budget               | Enforced during search and ordering                |
-| User identity        | Derived from verified authentication               |
-| Prompt injection     | Restaurant descriptions treated as untrusted input |
-| Order confirmation   | Explicit approval required                         |
-| Confirmation reuse   | Single-use, expiring confirmation IDs              |
-| High-value orders    | Additional acknowledgement above ₹2,000            |
-
-This architecture helps ensure that every supported client follows the same commerce rules.
+These protections are intended to keep critical decisions outside the language model. See [ARCHITECTURE.md](ARCHITECTURE.md) for the system design.
 
 ## 🏗️ Technology Stack
 
-| Layer               | Technologies                             |
-| ------------------- | ---------------------------------------- |
-| Frontend            | Next.js, React, TypeScript               |
-| UI                  | Tailwind CSS, Framer Motion, Lucide      |
-| Backend             | Python, FastAPI, Pydantic                |
-| Database            | PostgreSQL, Supabase                     |
-| AI                  | Configured LLM provider and tool calling |
-| AI Integration      | Model Context Protocol (MCP)             |
-| Authentication      | JWT, Argon2id                            |
-| Communication       | REST APIs, Server-Sent Events            |
-| Database migrations | Alembic                                  |
-| Testing             | Pytest                                   |
-| Deployment          | Vercel and configured backend hosting    |
+| Layer          | Technologies                             |
+| -------------- | ---------------------------------------- |
+| Frontend       | Next.js, React, TypeScript               |
+| UI             | Tailwind CSS, Framer Motion, Lucide      |
+| Backend        | Python, FastAPI, Pydantic                |
+| Database       | PostgreSQL, Supabase                     |
+| AI             | Configured LLM provider and tool calling |
+| AI integration | Model Context Protocol (MCP)             |
+| Authentication | JWT, Argon2id                            |
+| Communication  | REST APIs, Server-Sent Events            |
+| Migrations     | Alembic                                  |
+| Testing        | Pytest                                   |
+| Deployment     | Vercel and configured backend hosting    |
 
-*Keep the AI provider and deployment entries synchronized with the actual production environment and repository configuration.*
+> Keep the AI provider and hosting details aligned with the actual production configuration. Do not publish credentials or private environment values.
 
 ## 📊 Dataset
 
-Twiggy Genie includes a supplied restaurant and dish dataset.
+Twiggy Genie uses a supplied restaurant and dish catalog.
 
 | Dataset          | Records |
 | ---------------- | ------: |
@@ -189,15 +153,13 @@ Twiggy Genie includes a supplied restaurant and dish dataset.
 | Dishes           |   3,000 |
 | Customer intents |      40 |
 
-The catalog contains restaurant details, cuisine, city, opening hours, ratings, dish prices, dietary types, allergens, spice levels and preparation times.
+The catalog includes restaurant information, cuisine, city, opening hours, ratings, dish prices, dietary types, allergens, spice levels, and preparation times.
 
-The dataset importer supports JSON or CSV and uses idempotent upserts to preserve existing identifiers.
+The dataset importer is designed to support JSON or CSV input and idempotent upserts.
 
-## 🧪 Testing & Verification
+## 🧪 Testing and Verification
 
-We prioritize security, predictable business rules and reliable tool execution.
-
-### Executed test results
+The following results were reported for the executed test suites:
 
 | Test suite                |                   Result |
 | ------------------------- | -----------------------: |
@@ -206,40 +168,33 @@ We prioritize security, predictable business rules and reliable tool execution.
 | Agent confirmation gating |                10 passed |
 | **Total**                 | **48 passed, 1 skipped** |
 
-### What was verified?
+The reported tests cover business-rule behavior, MCP communication, and order-confirmation gating.
 
-- Dietary, allergen and budget rules.
-- Pricing, ETA and restaurant opening-hour logic.
-- Order lifecycle and prompt-injection protections.
-- MCP communication through Streamable HTTP.
-- Authentication and user isolation.
-- Order confirmation restrictions.
+### Verification limitations
 
-### What still needs verification?
-
-The original sandbox verification did not execute the following:
+The original verification did not execute the following:
 
 - Full database integration tests.
-- SQLAlchemy/FastAPI integration suite.
-- Alembic migration and importer execution.
+- Complete SQLAlchemy/FastAPI integration suite.
+- Alembic migration and dataset importer execution.
 - Live LLM end-to-end evaluation.
-- Full Next.js build and deployment verification.
+- Full Next.js build and production deployment verification.
 
-These results are intentionally reported separately. Passing unit tests does not mean every production integration has been verified.
+These are not represented as passing tests. Run them against the current repository before describing them as verified.
 
-## 🖥️ Application Screenshots
+## 🖥️ Screenshots
 
-Add real screenshots of the running application here.
+Add screenshots captured from the current running application:
 
-| Genie Welcome Screen           | Restaurant Recommendations             |
+| Welcome screen                 | Restaurant recommendations             |
 | ------------------------------ | -------------------------------------- |
 | `docs/screenshots/welcome.png` | `docs/screenshots/recommendations.png` |
 
-| Cart & Ordering             | Order History                 |
+| Cart and ordering           | Order history                 |
 | --------------------------- | ----------------------------- |
 | `docs/screenshots/cart.png` | `docs/screenshots/orders.png` |
 
-*Replace these paths with actual screenshots committed to the repository.*
+Replace these paths with actual committed image files. Do not leave placeholder screenshots in the final submission.
 
 ## ⚙️ Run Locally
 
@@ -248,23 +203,34 @@ Add real screenshots of the running application here.
 - Python 3.11+
 - Node.js and npm
 - Docker Desktop
-- PostgreSQL
-- Required AI provider API key
+- Git
+- A PostgreSQL database
+- API credentials for the configured AI provider
 
 ### 1. Clone the repository
 
 ```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+git clone https://github.com/Anuja201/Twiggy-genie.git
 cd twiggy-genie
 ```
 
 ### 2. Configure environment variables
 
+Create your local environment file from the example:
+
+**Windows PowerShell**
+
+```powershell
+Copy-Item .env.example .env
+```
+
+**macOS/Linux**
+
 ```bash
 cp .env.example .env
 ```
 
-Configure the required backend environment variables, including:
+Configure the variables required by your actual application. Typical settings include:
 
 ```env
 DATABASE_URL=your_postgresql_connection_string
@@ -274,26 +240,32 @@ MCP_AUTH_REQUIRED=true
 
 Also configure the AI provider credentials and other settings documented in `.env.example`.
 
-Never commit `.env` or expose API keys.
+Never commit `.env`, API keys, database passwords, or production secrets.
 
 ### 3. Start PostgreSQL
 
+Start Docker Desktop, then run:
+
 ```bash
-docker run -d --name twiggy-db \
-  -e POSTGRES_USER=twiggy \
-  -e POSTGRES_PASSWORD=twiggy \
-  -e POSTGRES_DB=twiggy \
-  -p 5432:5432 \
+docker run -d --name twiggy-db ^
+  -e POSTGRES_USER=twiggy ^
+  -e POSTGRES_PASSWORD=twiggy ^
+  -e POSTGRES_DB=twiggy ^
+  -p 5432:5432 ^
   postgres:16-alpine
 ```
 
-If the container already exists, start it with:
+If the container already exists:
 
 ```bash
 docker start twiggy-db
 ```
 
-### 4. Install backend dependencies
+Make sure `DATABASE_URL` points to the database you intend to use.
+
+### 4. Create and activate the Python environment
+
+From the repository root:
 
 ```bash
 python -m venv .venv
@@ -301,17 +273,17 @@ python -m venv .venv
 
 Windows:
 
-```cmd
+```powershell
 .venv\Scripts\activate
 ```
 
-Install dependencies:
+Install backend dependencies:
 
 ```bash
 pip install -r backend/requirements-dev.txt
 ```
 
-### 5. Run database migrations and import data
+### 5. Run migrations and import the catalog
 
 ```bash
 cd backend
@@ -319,53 +291,74 @@ alembic upgrade head
 python ../scripts/import_dataset.py
 ```
 
-Expected catalog:
-
-- 120 restaurants.
-- 3,000 dishes.
+The supplied catalog is expected to contain 120 restaurants and 3,000 dishes.
 
 ### 6. Start the backend
+
+From the `backend` directory:
 
 ```bash
 uvicorn app.main:app --reload --port 8000
 ```
 
-Backend API:
+Useful local endpoints:
 
-`http://localhost:8000`
-
-API documentation:
-
-`http://localhost:8000/docs`
-
-MCP endpoint:
-
-`http://localhost:8000/mcp`
+| Service           | URL                          |
+| ----------------- | ---------------------------- |
+| Backend           | `http://localhost:8000`      |
+| API documentation | `http://localhost:8000/docs` |
+| MCP endpoint      | `http://localhost:8000/mcp`  |
 
 ### 7. Start the frontend
 
-Open a separate terminal:
+Open a second terminal. From the repository root:
 
 ```bash
 cd frontend
 npm install
 ```
 
-Configure the frontend API URL in `.env.local`:
+Create `frontend/.env.local`:
 
 ```env
 NEXT_PUBLIC_API_URL=http://localhost:8000
 ```
 
-Run:
+Start the frontend:
 
 ```bash
 npm run dev
 ```
 
-Open:
+Open **http://localhost:3000**.
 
-`http://localhost:3000`
+### Windows startup order after initial setup
+
+Every time you restart local development:
+
+**Terminal 1 — Docker and PostgreSQL**
+
+```bash
+docker start twiggy-db
+```
+
+**Terminal 2 — Backend**
+
+```bat
+cd /d D:\Anuja\Projects\twiggy-genie
+.venv\Scripts\activate
+cd backend
+uvicorn app.main:app --reload --port 8000
+```
+
+**Terminal 3 — Frontend**
+
+```bat
+cd /d D:\Anuja\Projects\twiggy-genie\frontend
+npm run dev
+```
+
+Then open `http://localhost:3000`.
 
 ## 🔌 MCP Tools
 
@@ -376,21 +369,20 @@ Twiggy Genie exposes eight commerce tools:
 | `search_restaurants` | Discover matching restaurants       |
 | `get_menu`           | Retrieve restaurant menus           |
 | `add_to_cart`        | Add dishes to the cart              |
-| `view_cart`          | View current cart                   |
+| `view_cart`          | View the current cart               |
 | `preview_order`      | Validate and preview an order       |
 | `place_order`        | Place an explicitly confirmed order |
 | `track_order`        | Check order progress                |
 | `cancel_order`       | Cancel eligible orders              |
 
-All tools use the shared commerce service layer and backend security rules.
+All tools are intended to use the shared commerce service layer and backend security rules.
 
-See [`docs/MCP_TOOLS.md`](docs/MCP_TOOLS.md) for detailed schemas and usage.
+See [docs/MCP_TOOLS.md](docs/MCP_TOOLS.md) for detailed schemas and usage, if that file is present in the repository.
 
 ## 📁 Project Structure
 
 ```text
 twiggy-genie/
-│
 ├── backend/
 │   ├── app/
 │   │   ├── api/
@@ -404,75 +396,82 @@ twiggy-genie/
 │   │   └── services/
 │   ├── migrations/
 │   └── tests/
-│
 ├── frontend/
 │   ├── app/
 │   ├── components/
 │   ├── hooks/
 │   ├── lib/
 │   └── types/
-│
 ├── dataset/
 │   ├── restaurants/
 │   ├── dishes/
 │   └── intents/
-│
 ├── docs/
 │   ├── ARCHITECTURE.md
 │   ├── API.md
 │   ├── MCP_TOOLS.md
 │   ├── SECURITY.md
 │   └── EVALUATION.md
-│
 ├── scripts/
 ├── docker-compose.yml
+├── .env.example
 └── README.md
 ```
+
+The tree is illustrative. Update it if the actual repository structure differs.
+
+## 📌 Feature Status
+
+Update this table against the current deployed application before submission.
+
+| Feature                             | Status                                |
+| ----------------------------------- | ------------------------------------- |
+| Conversational food discovery       | Verify in deployed app                |
+| Restaurant and dish recommendations | Verify in deployed app                |
+| Dietary and budget filtering        | Verify with test requests             |
+| Cart management                     | Verify in deployed app                |
+| Order preview and confirmation      | Verify end to end                     |
+| Order tracking and cancellation     | Verify end to end                     |
+| MCP tools                           | Verify using an MCP client            |
+| Live LLM evaluation                 | Not verified in the reported test run |
+| Automated browser testing           | Not verified in the reported test run |
+
+## 🧠 AI Usage Log
+
+AI tools were used as development assistance for tasks such as:
+
+- Exploring implementation approaches and architecture.
+- Understanding errors and debugging issues.
+- Improving documentation and code readability.
+- Reviewing test cases and identifying edge cases.
+- Supporting development of conversational AI workflows.
+
+The application’s AI assistant handles natural-language interpretation and recommendations. Backend code remains responsible for enforcing critical business rules.
+
+Update this section to name the AI tools you actually used and describe their contributions accurately.
 
 ## 🔮 Future Improvements
 
 - MCP OAuth 2.1 authentication.
 - Real-time restaurant and dish availability.
-- Google Maps-based distance and ETA calculation.
+- Distance and ETA calculation using maps.
 - Payment gateway integration.
 - Multi-restaurant carts.
-- Advanced restaurant personalization.
+- More advanced restaurant personalization.
 - Automated end-to-end browser testing.
 - Real-time order notifications.
 
-## 👩‍💻 Built With
+## 👩‍💻 Project Vision
 
-Twiggy Genie explores how conversational AI and the Model Context Protocol can work together to create a safer, more intuitive food ordering experience.
+Twiggy Genie explores how conversational AI and the Model Context Protocol can create a more intuitive food discovery and ordering experience.
 
-The project focuses on three important ideas:
+Three principles guide the project:
 
-- **Natural interaction:** Customers should be able to describe what they want instead of navigating complicated filters.
-- **Shared AI capabilities:** The same commerce tools should work across multiple MCP-compatible assistants.
-- **Backend-enforced trust:** Important security and ordering decisions must remain under backend control.
+1. **Natural interaction:** Customers should be able to describe what they want instead of navigating complicated filters.
+2. **Shared AI capabilities:** The same commerce tools should work across compatible MCP assistants.
+3. **Backend-enforced trust:** Important security and ordering decisions must remain under backend control.
 
----
-
-\<p align="center">
-&#x20; \<strong>Made with ❤️ and a love for food.\</strong>
-&#x20; \<br/>
-&#x20; \<strong>Twiggy Genie — Your cravings, one conversation away.\</strong>
-\</p>
-
-
-4. Follow this startup order every time
-1. Start Docker Desktop
-   
-   Make sure Docker is running.
-2. Start PostgreSQL
-   docker start twiggy-db
-3. Start backend
-   cd /d D:\Anuja\Projects\twiggy-genie
-   .venv\Scripts\activate
-   cd backend
-   uvicorn app.main:app --reload --port 8000
-4. Start frontend in another CMD
-   cd /d D:\Anuja\Projects\twiggy-genie\frontend
-   npm run dev
-5. Open your application
-   
-   http://localhost:3000
+<p align="center">
+  <strong>Made with ❤️ and a love for food.</strong><br/>
+  <strong>Twiggy Genie — Your cravings, one conversation away.</strong>
+</p>
