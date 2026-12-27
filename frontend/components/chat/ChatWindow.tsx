@@ -71,7 +71,7 @@ export function ChatWindow({ chat, cartApi, userName }: Props) {
                   <span>Your saved diet and allergens are applied to search. Orders always need your confirmation.</span>
                 </div>
               </div>
-              <div className="relative hidden aspect-[1.22] overflow-hidden rounded-3xl border border-line shadow-lift md:block"><FoodArtwork className="h-full w-full" /><div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/60 to-transparent px-4 pb-4 pt-12"><p className="text-xs font-semibold text-white/75">Let’s make dinner</p><p className="mt-0.5 font-display text-xl font-semibold text-white">One wish at a time.</p></div></div>
+              <div className="welcome-hero-visual relative aspect-[1.22] overflow-hidden rounded-3xl border border-line shadow-lift"><FoodArtwork className="h-full w-full" /><span className="welcome-mascot-badge" aria-hidden="true">&#x1F9D1;&#x200D;&#x1F373; <span>Genie kitchen</span></span><div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/60 to-transparent px-4 pb-4 pt-12"><p className="text-xs font-semibold text-white/75">Let’s make dinner</p><p className="mt-0.5 font-display text-xl font-semibold text-white">One wish at a time.</p></div></div>
               <div className="md:col-span-2">
                 <p className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-ink-soft"><CircleHelp className="h-3.5 w-3.5" aria-hidden="true" /> Try asking</p>
                 <div className="flex max-w-3xl flex-wrap gap-2">

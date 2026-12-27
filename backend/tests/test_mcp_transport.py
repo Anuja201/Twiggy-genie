@@ -1,7 +1,7 @@
 """MCP transport/auth/schema tests against a REAL uvicorn server using the official MCP client.
 
 Uses an in-memory stub backend so these tests need no database. They verify what the MCP layer
-itself owns: exactly eight tools, typed schemas, Streamable HTTP at /mcp, Bearer auth on every
+itself owns: the commerce tools, typed schemas, Streamable HTTP at /mcp, Bearer auth on every
 request, per-user identity from the token, and structured error mapping.
 """
 import asyncio
@@ -64,6 +64,11 @@ class StubBackend:
             raise DomainError("ALLERGEN_PRESENT", "contains peanut", 422, {"dish_id": dish_id})
         self.carts.setdefault(user, {})[dish_id] = self.carts.get(user, {}).get(dish_id, 0) + quantity
         return {"added": {"dish_id": dish_id, "name": dish_id, "quantity_in_cart": self.carts[user][dish_id]}, "cart": self._cart(user)}
+
+    def remove_from_cart(self, authorization, dish_id):
+        user = self.authenticate(authorization)
+        self.carts.setdefault(user, {}).pop(dish_id, None)
+        return self._cart(user)
 
     def view_cart(self, authorization, budget=None):
         return self._cart(self.authenticate(authorization))
@@ -128,7 +133,7 @@ def client_for(url: str, token: str | None):
     return Client(streamable_http_client(url, http_client=http))
 
 
-def test_exactly_eight_tools_with_typed_schemas(server):
+def test_commerce_tools_with_typed_schemas(server):
     url, _ = server
 
     async def go():
@@ -136,7 +141,7 @@ def test_exactly_eight_tools_with_typed_schemas(server):
             return (await c.list_tools()).tools
 
     tools = run(go())
-    assert sorted(t.name for t in tools) == sorted(TOOL_NAMES) and len(tools) == 8
+    assert sorted(t.name for t in tools) == sorted(TOOL_NAMES) and len(TOOL_NAMES) == 9
     by = {t.name: t for t in tools}
     for t in tools:
         assert t.description and len(t.description) > 40, t.name
@@ -191,6 +196,24 @@ def test_carts_are_isolated_between_tokens(server):
     alice, bob = run(go())
     assert [i["dish_id"] for i in alice["items"]] == ["D0001"] and alice["items"][0]["quantity"] == 2
     assert all(i["dish_id"] != "D0001" for i in bob["items"]) or bob["items"] == []
+
+
+def test_remove_from_cart_is_authenticated_and_isolated_by_user(server):
+    url, _ = server
+
+    async def go():
+        async with client_for(url, "tok-alice") as alice, client_for(url, "tok-bob") as bob:
+            await alice.call_tool("add_to_cart", {"dish_id": "D0001", "quantity": 1})
+            await bob.call_tool("add_to_cart", {"dish_id": "D0001", "quantity": 2})
+            removed = await alice.call_tool("remove_from_cart", {"dish_id": "D0001"})
+            alice_cart = await alice.call_tool("view_cart", {})
+            bob_cart = await bob.call_tool("view_cart", {})
+            return removed.structured_content, alice_cart.structured_content, bob_cart.structured_content
+
+    removed, alice_cart, bob_cart = run(go())
+    assert removed["items"] == []
+    assert alice_cart["items"] == []
+    assert bob_cart["items"][0]["quantity"] == 2
 
 
 def test_domain_errors_become_structured_tool_errors(server):

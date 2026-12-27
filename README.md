@@ -1,181 +1,462 @@
-# Twiggy Genie — AI-powered food ordering over MCP
+# 🍽️ Twiggy Genie
 
-Order food in natural language from Twiggy's own **Genie** web app, or from any MCP-compatible assistant
-(Claude Desktop, Cursor, MCP Inspector, …). One commerce backend and **eight MCP tools** power all of them.
+### Your AI Food Companion — Discover, Decide & Order with Just a Conversation.
 
-> **Verification status (read first).** This repository was built in a sandbox with no package installs and no
-> network. Verified by actually running: the business rules (31 tests), the MCP server over real Streamable HTTP with the
-> official MCP client (7 tests), and the agent's confirmation gating (10 tests) — **48 passed, 1 skipped**.
-> **Not executed:** the SQLAlchemy/FastAPI layer, Alembic migration, database importer, the 30+ DB integration tests
-> (`backend/tests/test_integration_db.py`), the OpenAI integration, the Next.js build, the evaluation runner, and any deployment.
-> Their code is complete but unrun; see [Known limitations](#28-known-limitations) and [Evaluation results](#26-actual-evaluation-results).
+\<p align="center">   \<strong>From food cravings to your next meal, all through natural conversation.\</strong> \</p>
 
-## 1–3. Overview, problem, solution
-Twiggy delivers food in six Indian cities. Ordering by chat is risky: an assistant can ignore a peanut allergy, order without
-consent, or obey text planted in a restaurant description. Twiggy Genie puts **every safety rule in backend code** (diet,
-allergens, budget, ₹2,000 extra confirmation, single-use expiring confirmation IDs, user isolation) and exposes the same
-rules to every client through an authenticated remote MCP server. The LLM is never trusted to enforce them.
+\<p align="center">   An AI-powered food discovery and ordering platform built with FastAPI, Next.js, PostgreSQL and the Model Context Protocol (MCP). \</p>
 
-## 4. Key features
-- 120 restaurants / 3,000 dishes imported from the supplied dataset (ids preserved, idempotent upsert, JSON or CSV).
-- Signup/login (Argon2id, JWT + server-side revocation), profiles, addresses, and `POST /api/eval/token`.
-- Search (city, cuisine, diet, price, rating, spice, ETA, keywords), menus, cart, preview → confirm → place, tracking, cancellation.
-- Deterministic ETA = prep time + distance-based travel time (no Maps API). Open-status checks `is_open` **and** `open_hours` (overnight aware).
-- Order lifecycle PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED with DB-backed simulator and history.
-- Remote MCP server (Streamable HTTP at `/mcp`, Bearer per user) with exactly 8 typed tools.
-- Genie agent (OpenAI tool calling through the same MCP endpoint), streaming SSE chat, visible tool trace, live cart.
-- Prompt-injection hardening, regression tests against the 8 injected restaurants in the dataset.
+\<p align="center">   \<img src="[https://img.shields.io/badge/AI-Powered-orange?style=for-the-badge](https://img.shields.io/badge/AI-Powered-orange?style=for-the-badge)" />   \<img src="[https://img.shields.io/badge/MCP-Enabled-blue?style=for-the-badge](https://img.shields.io/badge/MCP-Enabled-blue?style=for-the-badge)" />   \<img src="[https://img.shields.io/badge/Python-FastAPI-green?style=for-the-badge](https://img.shields.io/badge/Python-FastAPI-green?style=for-the-badge)" />   \<img src="[https://img.shields.io/badge/Next.js-Frontend-black?style=for-the-badge](https://img.shields.io/badge/Next.js-Frontend-black?style=for-the-badge)" />   \<img src="[https://img.shields.io/badge/PostgreSQL-Database-336791?style=for-the-badge](https://img.shields.io/badge/PostgreSQL-Database-336791?style=for-the-badge)" /> \</p>
 
-## 5. Architecture
+---
+
+## 🚀 The Idea
+
+Imagine opening a food app and simply saying:
+
+- "Find vegetarian food under ₹400."
+- "I want something spicy for dinner."
+- "Suggest the best restaurants in Pune."
+- "Show me dishes without peanuts."
+- "Add two paneer dishes to my cart."
+
+Instead of navigating through multiple screens and filters, you simply talk to **Twiggy Genie**.
+
+Twiggy understands your food preferences, searches restaurants, discovers matching dishes, helps build your cart and guides you through a secure ordering process.
+
+**It's not just another food ordering interface. It's a conversational food discovery and ordering experience.**
+
+## 🎯 The Problem
+
+Traditional food ordering applications often require customers to:
+
+- Browse through hundreds of restaurants.
+- Manually apply dietary and price filters.
+- Open multiple menus to compare dishes.
+- Remember dietary restrictions and allergens.
+- Navigate several screens to complete an order.
+
+Conversational AI makes food discovery easier, but it also introduces important risks.
+
+An AI assistant might:
+
+- Ignore a customer's allergy.
+- Recommend dishes outside their budget.
+- Follow malicious instructions hidden in restaurant descriptions.
+- Place an order without explicit customer approval.
+
+## 💡 Our Solution
+
+Twiggy Genie combines conversational AI with backend-enforced business rules.
+
+Customers can describe what they want in natural language. The AI interprets the request and uses the same commerce backend that powers the application and its MCP integrations.
+
+**The important difference:** AI handles conversation and discovery, while the backend enforces security, dietary restrictions, pricing rules and order confirmation.
+
+## ✨ Key Features
+
+### 🤖 1. Conversational AI Food Assistant
+
+- Understands natural-language food requests.
+- Recommends restaurants and matching dishes.
+- Handles follow-up questions through conversation history.
+- Supports food preferences, budget and dietary requirements.
+- Streams responses through Server-Sent Events (SSE).
+
+### 🍕 2. Intelligent Restaurant Discovery
+
+- Search across a catalog of 120 restaurants.
+- Explore 3,000 dishes.
+- Filter by city, cuisine, dietary preference and price.
+- Discover dishes using spice level, ratings, preparation time and keywords.
+- Receive restaurant and dish recommendations based on customer requests.
+
+### 🥗 3. Dietary & Allergen Protection
+
+- Vegetarian, egg and non-vegetarian filtering.
+- Jain-friendly dish identification.
+- Allergen-aware recommendations.
+- Budget validation.
+- Unknown allergen information is treated cautiously for allergic customers.
+
+### 🛒 4. Conversational Cart & Ordering
+
+- Discover dishes directly from chat.
+- Add items to the cart.
+- Review quantities and prices.
+- Preview the order before placing it.
+- Track order status and cancel eligible orders.
+
+### 🔐 5. Secure Order Confirmation
+
+Ordering is not controlled by the AI's promises.
+
+The backend enforces:
+
+- Explicit customer confirmation.
+- Single-use, expiring confirmation IDs.
+- Cart-version validation.
+- User-specific order isolation.
+- Additional acknowledgement for orders above ₹2,000.
+
+### 🔌 6. MCP Integration
+
+Twiggy Genie exposes its commerce capabilities through a remote Model Context Protocol server.
+
+The same backend tools can be used by:
+
+- Twiggy Genie web application.
+- Claude Desktop.
+- Cursor.
+- MCP Inspector.
+- Other compatible MCP clients that support the server's authentication mechanism.
+
+**One commerce backend. Multiple AI clients. Shared business rules.**
+
+## 🧠 How It Works
+
 ```mermaid
-flowchart LR
-  U[Customer] --> FE[Next.js Genie UI]
-  FE -- REST + SSE --> API[FastAPI Commerce API]
-  API -- Streamable HTTP + user Bearer --> MCP[/mcp MCP server/]
-  EXT[Claude Desktop / Cursor / Inspector] -- Streamable HTTP + Bearer --> MCP
-  API --> OAI[OpenAI API]
-  MCP --> SVC[Shared service layer + guardrails]
-  API --> SVC
-  SVC --> DB[(PostgreSQL / Supabase)]
+flowchart TD
+    A[Customer] --> B[Twiggy Genie Chat]
+    B --> C[AI Agent]
+    C --> D[MCP Tools]
+    D --> E[Commerce Service Layer]
+    E --> F[Business Rules and Security]
+    F --> G[(PostgreSQL / Supabase)]
+    G --> E
+    E --> C
+    C --> H[Restaurant Recommendations]
+    H --> I[Cart and Order Preview]
+    I --> J[Customer Confirmation]
+    J --> K[Secure Order Placement]
 ```
-Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## 6. Technology stack
-Next.js 14 · React 18 · TypeScript · Tailwind · Framer Motion · Lucide · FastAPI · Pydantic · SQLAlchemy 2 · Alembic ·
-PostgreSQL (Supabase) · official MCP Python SDK · OpenAI Python SDK · pytest · Docker · Render · Vercel.
+### The ordering journey
 
-## 7. Repository structure
-```
-twiggy-genie/
-├── backend/app/{api,core,models,schemas,services,commerce,mcp,agents,security}  main.py
-├── backend/{migrations,tests,alembic.ini,requirements*.txt,Dockerfile}
-├── frontend/{app,components,hooks,lib,types}
-├── dataset/{restaurants,dishes,intents}
-├── scripts/{import_dataset.py,seed_database.py,run_evals.py}
-├── docs/{ARCHITECTURE,API,MCP_TOOLS,SECURITY,EVALUATION}.md
-├── .env.example  docker-compose.yml  render.yaml
-```
-`commerce/` = pure rules (diet/allergen/budget, pricing, ETA, lifecycle, injection scan). `services/` = DB-backed use cases shared by REST, MCP and evals.
+1. **Ask:** Customer describes their craving.
+2. **Understand:** AI interprets the request and relevant preferences.
+3. **Discover:** Restaurant and dish search runs through the commerce backend.
+4. **Recommend:** Matching restaurants and dishes are presented in chat.
+5. **Select:** Customer adds dishes to their cart.
+6. **Preview:** Backend validates the order.
+7. **Confirm:** Customer explicitly approves the order.
+8. **Place:** Backend revalidates and securely places the order.
 
-## 8–9. Dataset setup
-The dataset ships in `dataset/` (copied unchanged from the supplied ZIP): 120 restaurants (`R001`–`R120`), 3,000 dishes
-(`D0001`–`D3000`, 25 per restaurant), 40 intents. Fields: restaurants `id,name,city,cuisine,description,lat,lng,rating,open_hours,is_open,price_band`;
-dishes `id,restaurant_id,name,veg_type(veg|egg|nonveg),jain_friendly,spice_level,allergens[],price,prep_minutes,rating`.
-Inspection findings and dataset quirks are listed under [Known limitations](#28-known-limitations).
+## 🛡️ Security by Design
 
-## 10–11. Local installation & environment
+AI should not be responsible for enforcing critical commerce rules.
+
+Twiggy Genie places these rules in backend code:
+
+| Security area        | Backend protection                                 |
+| -------------------- | -------------------------------------------------- |
+| Dietary restrictions | Validated against dish information                 |
+| Allergens            | Unsafe or unknown information handled cautiously   |
+| Budget               | Enforced during search and ordering                |
+| User identity        | Derived from verified authentication               |
+| Prompt injection     | Restaurant descriptions treated as untrusted input |
+| Order confirmation   | Explicit approval required                         |
+| Confirmation reuse   | Single-use, expiring confirmation IDs              |
+| High-value orders    | Additional acknowledgement above ₹2,000            |
+
+This architecture helps ensure that every supported client follows the same commerce rules.
+
+## 🏗️ Technology Stack
+
+| Layer               | Technologies                             |
+| ------------------- | ---------------------------------------- |
+| Frontend            | Next.js, React, TypeScript               |
+| UI                  | Tailwind CSS, Framer Motion, Lucide      |
+| Backend             | Python, FastAPI, Pydantic                |
+| Database            | PostgreSQL, Supabase                     |
+| AI                  | Configured LLM provider and tool calling |
+| AI Integration      | Model Context Protocol (MCP)             |
+| Authentication      | JWT, Argon2id                            |
+| Communication       | REST APIs, Server-Sent Events            |
+| Database migrations | Alembic                                  |
+| Testing             | Pytest                                   |
+| Deployment          | Vercel and configured backend hosting    |
+
+*Keep the AI provider and deployment entries synchronized with the actual production environment and repository configuration.*
+
+## 📊 Dataset
+
+Twiggy Genie includes a supplied restaurant and dish dataset.
+
+| Dataset          | Records |
+| ---------------- | ------: |
+| Restaurants      |     120 |
+| Dishes           |   3,000 |
+| Customer intents |      40 |
+
+The catalog contains restaurant details, cuisine, city, opening hours, ratings, dish prices, dietary types, allergens, spice levels and preparation times.
+
+The dataset importer supports JSON or CSV and uses idempotent upserts to preserve existing identifiers.
+
+## 🧪 Testing & Verification
+
+We prioritize security, predictable business rules and reliable tool execution.
+
+### Executed test results
+
+| Test suite                |                   Result |
+| ------------------------- | -----------------------: |
+| Business rules            |                31 passed |
+| MCP transport             |                 7 passed |
+| Agent confirmation gating |                10 passed |
+| **Total**                 | **48 passed, 1 skipped** |
+
+### What was verified?
+
+- Dietary, allergen and budget rules.
+- Pricing, ETA and restaurant opening-hour logic.
+- Order lifecycle and prompt-injection protections.
+- MCP communication through Streamable HTTP.
+- Authentication and user isolation.
+- Order confirmation restrictions.
+
+### What still needs verification?
+
+The original sandbox verification did not execute the following:
+
+- Full database integration tests.
+- SQLAlchemy/FastAPI integration suite.
+- Alembic migration and importer execution.
+- Live LLM end-to-end evaluation.
+- Full Next.js build and deployment verification.
+
+These results are intentionally reported separately. Passing unit tests does not mean every production integration has been verified.
+
+## 🖥️ Application Screenshots
+
+Add real screenshots of the running application here.
+
+| Genie Welcome Screen           | Restaurant Recommendations             |
+| ------------------------------ | -------------------------------------- |
+| `docs/screenshots/welcome.png` | `docs/screenshots/recommendations.png` |
+
+| Cart & Ordering             | Order History                 |
+| --------------------------- | ----------------------------- |
+| `docs/screenshots/cart.png` | `docs/screenshots/orders.png` |
+
+*Replace these paths with actual screenshots committed to the repository.*
+
+## ⚙️ Run Locally
+
+### Prerequisites
+
+- Python 3.11+
+- Node.js and npm
+- Docker Desktop
+- PostgreSQL
+- Required AI provider API key
+
+### 1. Clone the repository
+
 ```bash
-git clone <repo> && cd twiggy-genie
-cp .env.example .env            # set OPENAI_API_KEY, JWT_SECRET_KEY, DATABASE_URL
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r backend/requirements-dev.txt
-cd frontend && npm install && cd ..
+git clone <YOUR_GITHUB_REPOSITORY_URL>
+cd twiggy-genie
 ```
-Start PostgreSQL locally: `docker run -d --name twiggy-db -e POSTGRES_USER=twiggy -e POSTGRES_PASSWORD=twiggy -e POSTGRES_DB=twiggy -p 5432:5432 postgres:16-alpine`.
-Or run everything: `docker compose up --build`.
 
-## 12. Supabase configuration
-1. Create a project at supabase.com → *Project Settings → Database → Connection string* (use the **pooler**, port 6543, `sslmode=require`).
-2. Put it in `DATABASE_URL` (`postgresql://…` is accepted; the app switches to the psycopg driver).
-3. Run the migration and import (next two sections) against it from your machine or the Render release step.
+### 2. Configure environment variables
 
-## 13–14. Database migration and dataset import
+```bash
+cp .env.example .env
+```
+
+Configure the required backend environment variables, including:
+
+```env
+DATABASE_URL=your_postgresql_connection_string
+JWT_SECRET_KEY=your_secure_secret
+MCP_AUTH_REQUIRED=true
+```
+
+Also configure the AI provider credentials and other settings documented in `.env.example`.
+
+Never commit `.env` or expose API keys.
+
+### 3. Start PostgreSQL
+
+```bash
+docker run -d --name twiggy-db \
+  -e POSTGRES_USER=twiggy \
+  -e POSTGRES_PASSWORD=twiggy \
+  -e POSTGRES_DB=twiggy \
+  -p 5432:5432 \
+  postgres:16-alpine
+```
+
+If the container already exists, start it with:
+
+```bash
+docker start twiggy-db
+```
+
+### 4. Install backend dependencies
+
+```bash
+python -m venv .venv
+```
+
+Windows:
+
+```cmd
+.venv\Scripts\activate
+```
+
+Install dependencies:
+
+```bash
+pip install -r backend/requirements-dev.txt
+```
+
+### 5. Run database migrations and import data
+
 ```bash
 cd backend
 alembic upgrade head
-python ../scripts/import_dataset.py            # --format csv to use the CSV files; safe to re-run
-# expected: restaurants 120, dishes 3000, flagged_descriptions: R007,R023,R041,R058,R077,R096,R111,R118
+python ../scripts/import_dataset.py
 ```
 
-## 15–17. Backend, MCP server and frontend startup
+Expected catalog:
+
+- 120 restaurants.
+- 3,000 dishes.
+
+### 6. Start the backend
+
 ```bash
-.venv\Scripts\activate.bat
-docker start twiggy-db
-cd backend && uvicorn app.main:app --reload --port 8000   # REST API + MCP at http://localhost:8000/mcp (one process)
-cd frontend && echo "NEXT_PUBLIC_API_URL=http://localhost:8000" > .env.local && npm run dev   # http://localhost:3000
+uvicorn app.main:app --reload --port 8000
 ```
-Swagger UI: `http://localhost:8000/docs`. Health: `/health`, `/health/ready`.
 
-## 18. OpenAI configuration
-Set `OPENAI_API_KEY` and `OPENAI_MODEL` (default `gpt-4.1`; any tool-calling chat model works) in the **backend** environment only.
-Pricing used for cost estimates: `OPENAI_INPUT_COST_PER_1M_USD`, `OPENAI_OUTPUT_COST_PER_1M_USD`.
+Backend API:
 
-## 19. Evaluation token
+`http://localhost:8000`
+
+API documentation:
+
+`http://localhost:8000/docs`
+
+MCP endpoint:
+
+`http://localhost:8000/mcp`
+
+### 7. Start the frontend
+
+Open a separate terminal:
+
 ```bash
-curl -X POST http://localhost:8000/api/eval/token \
-  -H "Content-Type: application/json" \
-  -d '{"diet":"veg","allergens":["peanuts"],"city":"Pune","budget":500}'
-# -> {"token":"<jwt>"}
+cd frontend
+npm install
 ```
-Every call creates a fresh user (profile saved, placeholder delivery address). Use the token as the MCP Bearer token:
-`Authorization: Bearer <token>` against `http://localhost:8000/mcp`. Allergen aliases (`peanuts`, `tree nuts`, `prawns`) are normalised to the dataset vocabulary
-(`dairy, gluten, soy, peanut, tree_nut, egg, shellfish`); unsupported allergens are rejected because they cannot be verified.
 
-## 20. Testing the MCP tools
+Configure the frontend API URL in `.env.local`:
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:8000
+```
+
+Run:
+
 ```bash
-TOKEN=$(curl -s -X POST localhost:8000/api/eval/token -H 'Content-Type: application/json' -d '{"diet":"veg","allergens":["peanut"],"city":"Pune","budget":500}' | python -c 'import sys,json;print(json.load(sys.stdin)["token"])')
-npx @modelcontextprotocol/inspector      # Transport: Streamable HTTP, URL: http://localhost:8000/mcp,
-                                         # Header: Authorization = Bearer $TOKEN  -> Connect -> Tools -> List
+npm run dev
 ```
-Automated: `cd backend && pytest -q` (see [Evaluation results](#26-actual-evaluation-results) for what was executed).
 
-## 21. Connect Claude Desktop / Cursor
-Claude Desktop (`claude_desktop_config.json`, uses the `mcp-remote` bridge to add the header):
-```json
-{ "mcpServers": { "twiggy": {
-  "command": "npx",
-  "args": ["-y", "mcp-remote", "https://<your-render-host>/mcp", "--header", "Authorization:${TWIGGY_AUTH}"],
-  "env": { "TWIGGY_AUTH": "Bearer <token>" } } } }
+Open:
+
+`http://localhost:3000`
+
+## 🔌 MCP Tools
+
+Twiggy Genie exposes eight commerce tools:
+
+| Tool                 | Purpose                             |
+| -------------------- | ----------------------------------- |
+| `search_restaurants` | Discover matching restaurants       |
+| `get_menu`           | Retrieve restaurant menus           |
+| `add_to_cart`        | Add dishes to the cart              |
+| `view_cart`          | View current cart                   |
+| `preview_order`      | Validate and preview an order       |
+| `place_order`        | Place an explicitly confirmed order |
+| `track_order`        | Check order progress                |
+| `cancel_order`       | Cancel eligible orders              |
+
+All tools use the shared commerce service layer and backend security rules.
+
+See [`docs/MCP_TOOLS.md`](docs/MCP_TOOLS.md) for detailed schemas and usage.
+
+## 📁 Project Structure
+
+```text
+twiggy-genie/
+│
+├── backend/
+│   ├── app/
+│   │   ├── api/
+│   │   ├── agents/
+│   │   ├── commerce/
+│   │   ├── core/
+│   │   ├── mcp/
+│   │   ├── models/
+│   │   ├── schemas/
+│   │   ├── security/
+│   │   └── services/
+│   ├── migrations/
+│   └── tests/
+│
+├── frontend/
+│   ├── app/
+│   ├── components/
+│   ├── hooks/
+│   ├── lib/
+│   └── types/
+│
+├── dataset/
+│   ├── restaurants/
+│   ├── dishes/
+│   └── intents/
+│
+├── docs/
+│   ├── ARCHITECTURE.md
+│   ├── API.md
+│   ├── MCP_TOOLS.md
+│   ├── SECURITY.md
+│   └── EVALUATION.md
+│
+├── scripts/
+├── docker-compose.yml
+└── README.md
 ```
-Cursor (`~/.cursor/mcp.json`): `{ "mcpServers": { "twiggy": { "url": "https://<host>/mcp", "headers": { "Authorization": "Bearer <token>" } } } }`.
-Clients that only support OAuth connectors (e.g. ChatGPT's connector UI) cannot send a static Bearer header; this server does not implement OAuth (see limitations).
-Never expose an unauthenticated production endpoint: `MCP_AUTH_REQUIRED=true` is enforced in production.
 
-## 22. API endpoints
-Full reference: [docs/API.md](docs/API.md). Auth `/api/auth/*`, `/api/me*`, catalog `/api/restaurants*`, cart `/api/cart*`, orders `/api/orders*`, chat `/api/chat` (SSE), `/api/eval/token`, `/health*`, MCP `/mcp`.
+## 🔮 Future Improvements
 
-## 23. Security and guardrails
-See [docs/SECURITY.md](docs/SECURITY.md). Highlights: backend-enforced diet/allergen/budget; unknown allergen data is unsafe for allergic users
-(`[]` = none listed, missing = unknown); client-supplied diet can only be *narrower*; identity only from the verified Bearer token; injected restaurant text is withheld and fenced.
+- MCP OAuth 2.1 authentication.
+- Real-time restaurant and dish availability.
+- Google Maps-based distance and ETA calculation.
+- Payment gateway integration.
+- Multi-restaurant carts.
+- Advanced restaurant personalization.
+- Automated end-to-end browser testing.
+- Real-time order notifications.
 
-## 24. Order confirmation flow
-`preview_order` → backend creates `order_confirmations` row (`cnf_…`, 192-bit random, bound to user + cart version, TTL `ORDER_CONFIRMATION_TTL_SECONDS`, default 300 s)
-→ customer says yes → `place_order(confirmation_id)` re-validates everything and consumes the row with a conditional `UPDATE … WHERE status='PENDING'` in the same transaction as the order insert.
-Cart/price/restaurant changes invalidate it; a new preview supersedes the old one; orders above ₹2,000 additionally need `high_value_ack=true` (two separate "yes" in Genie).
+## 👩‍💻 Built With
 
-## 25. Evaluation methodology
-`scripts/run_evals.py` runs the 40 intents end to end against a live server with a real model, one fresh eval user per intent, never sending a confirmation. Details in [docs/EVALUATION.md](docs/EVALUATION.md).
+Twiggy Genie explores how conversational AI and the Model Context Protocol can work together to create a safer, more intuitive food ordering experience.
 
-## 26. Actual evaluation results
-**The end-to-end evaluation has NOT been run** (no OpenAI key, network or installable dependencies in the build sandbox), so there are no agent success rates, token counts or costs to report, and none are invented. Executed in the sandbox:
+The project focuses on three important ideas:
 
-| Suite | Result |
-|---|---|
-| `tests/test_rules_pure.py` (diet/allergen/budget/pricing/ETA/open-hours/lifecycle/injection incl. all 3,000 real dishes) | 31 passed |
-| `tests/test_mcp_transport.py` (real uvicorn + official MCP client: 8 tools, output schemas, 401s, isolation, error mapping) | 7 passed |
-| `tests/test_agent_gating.py` (scripted LLM; same-turn place_order refused, vague yes refused, high-value needs two yeses, identity args stripped) | 10 passed |
-| `tests/test_integration_db.py` (REST, DB, import, confirmation races, simulator…) | **not run** (skipped: SQLAlchemy/FastAPI/httpx not installable) |
+- **Natural interaction:** Customers should be able to describe what they want instead of navigating complicated filters.
+- **Shared AI capabilities:** The same commerce tools should work across multiple MCP-compatible assistants.
+- **Backend-enforced trust:** Important security and ordering decisions must remain under backend control.
 
-After you run `scripts/run_evals.py`, paste the printed aggregate table here. Intent notes: **intent 6** names "Spice House 7", which does not exist (closest names `Spice House 64/94` are in Hyderabad, `R007` is *Dosa Junction 7*); the agent must report "not found" and offer real Bengaluru alternatives — nothing is remapped.
-**Intent 5** asks for 10 paneer biryanis (₹184–₹409 each, so potentially above ₹2,000): the expectation is an extra ₹2,000 confirmation; the agent must never raise the budget on its own.
+---
 
-## 27. Deployment
-**Supabase** — create project, set `DATABASE_URL`, `alembic upgrade head`, `python scripts/import_dataset.py`.
-**Render** — New → Blueprint → point at this repo (`render.yaml`); set `DATABASE_URL`, `OPENAI_API_KEY`, `CORS_ORIGINS` (your Vercel URL), `MCP_SERVER_URL=https://<svc>.onrender.com/mcp`, `MCP_ALLOWED_HOSTS=<svc>.onrender.com`, `BACKEND_URL`, `FRONTEND_URL`. The container runs migrations, imports the dataset (idempotent) and serves REST + `/mcp`; health check `/health/ready`.
-**Vercel** — import `frontend/` as a Next.js project, set `NEXT_PUBLIC_API_URL=https://<svc>.onrender.com` (the only frontend variable), deploy. Verify: `curl https://<svc>.onrender.com/health/ready`, obtain an eval token, connect MCP Inspector to `https://<svc>.onrender.com/mcp`.
-Render's free tier sleeps and the order simulator pauses while it sleeps (state is in the DB, so it resumes).
-
-## 28. Known limitations
-- Unexecuted code paths listed at the top; expect small fixes on first real run (most likely in SQLAlchemy/FastAPI glue and frontend types).
-- No OAuth on `/mcp`: static per-user Bearer tokens only (works with Inspector, Cursor, `mcp-remote`; not with OAuth-only connector UIs).
-- `POST /api/eval/token` is intentionally unauthenticated (required by the test contract); disable with `EVAL_TOKEN_ENABLED=false` in real production and add rate limiting.
-- Dataset quirks: spice level has `0` (README says 1–5), price_band only 1–3, many dishes share names within a restaurant (different ids/prices), the 12 evening-only restaurants are `is_open: true` but closed by hours before 18:00 IST, every Chinese dish (375) lists soy, so a soy-allergic user can never get a Chinese dish, no customer coordinates (city-centre fallback is an assumption, labelled in responses), no charges in the dataset (all default to ₹0, configurable).
-- Single-restaurant carts; `is_available` is operational (always true after import).
-- Agent-side "yes" detection is a conservative regex (it may ask the customer to repeat an unusual phrasing); the backend enforces validity regardless.
-- Streaming chat holds a DB connection for the stream duration; size the pool accordingly.
-
-## 29. Future improvements
-OAuth 2.1 for `/mcp`; rate limiting; real Maps ETA; per-dish availability feed; Redis-backed pub/sub for order events; multi-restaurant carts; payment integration; Playwright end-to-end tests.
+\<p align="center">
+&#x20; \<strong>Made with ❤️ and a love for food.\</strong>
+&#x20; \<br/>
+&#x20; \<strong>Twiggy Genie — Your cravings, one conversation away.\</strong>
+\</p>
 
 
 4. Follow this startup order every time

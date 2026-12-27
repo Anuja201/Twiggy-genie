@@ -1,8 +1,57 @@
-import { ArrowRight, Clock, MapPin, Star } from "lucide-react";
+import Image from "next/image";
+import { useEffect, useState } from "react";
+import { ArrowRight, Clock, MapPin, Star, Store } from "lucide-react";
 import { DishCard } from "@/components/restaurants/DishCard";
-import { FoodArtwork } from "@/components/ui/FoodArtwork";
 import { cn } from "@/lib/format";
 import type { DishCard as DishCardData, RestaurantCardData, RestaurantInfo } from "@/types/api";
+
+const RESTAURANT_IMAGE_FALLBACK = "/images/restaurant-interior.jpg";
+
+function restaurantCoverImage(restaurant: RestaurantCardData): string | null {
+  const imageFields = restaurant as RestaurantCardData & {
+    cover_image_url?: unknown;
+    image_url?: unknown;
+    cover_image?: unknown;
+  };
+  const candidate = [imageFields.cover_image_url, imageFields.image_url, imageFields.cover_image]
+    .find((value): value is string => typeof value === "string" && value.trim().length > 0)?.trim();
+
+  if (!candidate) return null;
+  if (candidate.startsWith("/") || /^https?:\/\//i.test(candidate)) return candidate;
+  return null;
+}
+
+function RestaurantCover({ restaurant }: { restaurant: RestaurantCardData }) {
+  const source = restaurantCoverImage(restaurant);
+  const [imageState, setImageState] = useState<"primary" | "fallback" | "none">(source ? "primary" : "fallback");
+
+  useEffect(() => {
+    setImageState(source ? "primary" : "fallback");
+  }, [source]);
+
+  const image = imageState === "primary" ? source : imageState === "fallback" ? RESTAURANT_IMAGE_FALLBACK : null;
+
+  return (
+    <div className="restaurant-card-image relative h-24 overflow-hidden rounded-t-2xl sm:h-28">
+      {image ? (
+        <Image
+          src={image}
+          alt={`${restaurant.name} restaurant interior`}
+          fill
+          unoptimized
+          sizes="(max-width: 700px) 100vw, (max-width: 1199px) 80vw, 50vw"
+          className="object-cover"
+          onError={() => setImageState(imageState === "primary" ? "fallback" : "none")}
+        />
+      ) : (
+        <div className="restaurant-image-unavailable" role="img" aria-label={`Photo unavailable for ${restaurant.name}`}>
+          <Store className="h-7 w-7" aria-hidden="true" />
+          <span>Restaurant photo unavailable</span>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function RestaurantHeader({ r, eta }: { r: RestaurantInfo; eta?: number | null }) {
   return (
@@ -18,8 +67,8 @@ export function RestaurantHeader({ r, eta }: { r: RestaurantInfo; eta?: number |
             {r.is_open ? "Open" : "Closed"}
           </span>
         </div>
-        <p className="text-sm text-ink-soft">
-          {r.cuisine}, {r.price_band}
+        <p className="text-sm leading-5 text-ink-soft">
+          {r.city} <span aria-hidden="true">·</span> {r.cuisine} <span aria-hidden="true">·</span> {r.price_band}
         </p>
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-ink-soft">
           <span className="inline-flex items-center gap-1">
@@ -52,13 +101,8 @@ interface Props {
 
 export function RestaurantCard({ restaurant: r, onAddDish, onViewMenu }: Props) {
   return (
-    <article className="group overflow-hidden rounded-2xl border border-line bg-paper shadow-lift transition duration-200 hover:-translate-y-0.5 hover:shadow-pop">
-      <div className="relative h-36 overflow-hidden sm:h-44">
-        <FoodArtwork className="h-full w-full transition duration-500 group-hover:scale-[1.03]" />
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/55 to-transparent px-4 pb-3 pt-10">
-          <span className="rounded-full border border-white/40 bg-paper/90 px-2.5 py-1 text-[11px] font-semibold text-ink">Illustrated food image</span>
-        </div>
-      </div>
+    <article className="restaurant-card group overflow-hidden rounded-2xl border border-line bg-paper shadow-lift transition duration-200 hover:-translate-y-0.5 hover:shadow-pop">
+      <RestaurantCover restaurant={r} />
       <div className="p-4 sm:p-5">
         <div className="flex items-start gap-3">
           <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-chili-soft text-sm font-bold text-chili-dark">{r.name.charAt(0).toUpperCase()}</div>

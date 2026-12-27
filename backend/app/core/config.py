@@ -66,8 +66,13 @@ def normalize_database_url(url: str) -> str:
 class Settings:
     environment: str
     database_url: str
+    gemini_api_key: str | None
+    gemini_model: str
+    # Legacy names remain available to existing cost/config consumers.
     openai_api_key: str | None
     openai_model: str
+    groq_api_key: str | None
+    groq_model: str
     openai_input_cost_per_1m: float
     openai_output_cost_per_1m: float
     jwt_secret_key: str
@@ -118,8 +123,12 @@ class Settings:
         settings = cls(
             environment=environment,
             database_url=normalize_database_url(database_url.strip()),
+            gemini_api_key=(env.get("GEMINI_API_KEY") or env.get("OPENAI_API_KEY") or "").strip() or None,
+            gemini_model=env.get("GEMINI_MODEL", "gemini-3.8-flash").strip(),
             openai_api_key=(env.get("GEMINI_API_KEY") or env.get("OPENAI_API_KEY") or "").strip() or None,
             openai_model=env.get("GEMINI_MODEL", "gemini-3.8-flash").strip(),
+            groq_api_key=(env.get("GROQ_API_KEY") or "").strip() or None,
+            groq_model=env.get("GROQ_MODEL", "openai/gpt-oss-120b").strip(),
             openai_input_cost_per_1m=_num(env, "OPENAI_INPUT_COST_PER_1M_USD", "0", float),
             openai_output_cost_per_1m=_num(env, "OPENAI_OUTPUT_COST_PER_1M_USD", "0", float),
             jwt_secret_key=secret,
@@ -161,6 +170,8 @@ class Settings:
             problems.append("JWT_ALGORITHM must be one of HS256, HS384, HS512")
         if self.order_confirmation_ttl_seconds <= 0:
             problems.append("ORDER_CONFIRMATION_TTL_SECONDS must be positive")
+        if self.groq_api_key and not self.groq_model:
+            problems.append("GROQ_MODEL must be non-empty when GROQ_API_KEY is configured")
         if self.order_simulator_interval_seconds <= 0:
             problems.append("ORDER_SIMULATOR_INTERVAL_SECONDS must be positive")
         if self.travel_speed_kmph <= 0 or self.road_factor < 1:

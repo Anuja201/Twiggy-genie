@@ -29,6 +29,7 @@ from app.core.errors import DomainError  # noqa: E402
 from app.models import Base, Dish, OrderConfirmation, Restaurant, Order  # noqa: E402
 from app.services import auth_service, cart_service, catalog, order_service  # noqa: E402
 from app.services.importer import import_dataset  # noqa: E402
+from app.api.chat import _load_conversation, _save_turn  # noqa: E402
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -144,6 +145,38 @@ def test_search_filters_and_safety(client):
         assert r_["eta_minutes"] is not None and r_["eta_minutes"] <= 60
     spicy = client.get("/api/restaurants", params={"min_spice": 4}, headers=h).json()["restaurants"]
     assert all(d["spice_level"] >= 4 for r_ in spicy for d in r_["matching_dishes"])
+
+
+def test_partial_cuisine_search_matches_existing_database_rows(client):
+    h = eval_user(client, "nonveg", [], "Bengaluru")
+    response = client.get("/api/restaurants", params={"cuisine": "Indian", "limit": 5}, headers=h)
+    assert response.status_code == 200
+    restaurants = response.json()["restaurants"]
+    assert restaurants
+    assert len(restaurants) <= 5
+    assert all("indian" in restaurant["cuisine"].casefold() for restaurant in restaurants)
+
+
+def test_chat_history_is_saved_reloaded_and_owned_by_the_authenticated_user(client):
+    first_user = eval_user(client, "veg", [], "Pune")
+    first_context = ctx_of(client, first_user)
+    conversation_id, history, profile = _load_conversation(first_context.user_id, None, "Find restaurants")
+    assert history == []
+    stored_calls = [{"id": "s1", "name": "search_restaurants", "ok": True,
+                     "arguments": {"city": "Pune", "limit": 5},
+                     "result": {"restaurants": [{"id": "R001", "name": "Database restaurant"}]}}]
+    _save_turn(conversation_id, "Find restaurants", "Here are real options.", stored_calls)
+    loaded_id, loaded_history, loaded_profile = _load_conversation(
+        first_context.user_id, conversation_id, "Show the second menu")
+    assert loaded_id == conversation_id and len(loaded_history) == 2
+    assert loaded_history[0]["content"] == "Find restaurants"
+    assert loaded_history[1]["tool_calls"] == stored_calls
+    assert loaded_profile["city"] == profile["city"] == "Pune"
+
+    other_user = eval_user(client, "nonveg", [], "Mumbai")
+    other_context = ctx_of(client, other_user)
+    with pytest.raises(DomainError):
+        _load_conversation(other_context.user_id, conversation_id, "private history")
 
 
 def test_closed_restaurants_are_not_listed_and_menu_says_closed(client):

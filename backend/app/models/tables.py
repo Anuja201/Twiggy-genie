@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 
 from sqlalchemy import (JSON, Boolean, CheckConstraint, DateTime, Float, ForeignKey, Index,
-                        Integer, Numeric, String, Text, UniqueConstraint)
+                        Integer, Numeric, String, Text, UniqueConstraint, text)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -133,8 +133,8 @@ class Cart(TimestampMixin, Base):
     items: Mapped[list["CartItem"]] = relationship(back_populates="cart", cascade="all, delete-orphan")
     __table_args__ = (
         # at most one ACTIVE cart per user (partial unique index; works on PostgreSQL and SQLite)
-        Index("uq_carts_one_active", "user_id", unique=True, postgresql_where="status = 'ACTIVE'",
-              sqlite_where="status = 'ACTIVE'"),
+        Index("uq_carts_one_active", "user_id", unique=True, postgresql_where=text("status = 'ACTIVE'"),
+              sqlite_where=text("status = 'ACTIVE'")),
     )
 
 

@@ -5,7 +5,9 @@ never appears in tool arguments or logs.
 """
 from __future__ import annotations
 
+import copy
 import json
+import time
 from contextlib import AsyncExitStack
 from dataclasses import dataclass
 from typing import Any
@@ -14,9 +16,11 @@ import httpx2
 from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
 
-ALLOWED_TOOLS = frozenset({"search_restaurants", "get_menu", "add_to_cart", "view_cart",
+ALLOWED_TOOLS = frozenset({"search_restaurants", "get_menu", "add_to_cart", "remove_from_cart", "view_cart",
                            "preview_order", "place_order", "track_order", "cancel_order"})
 _IDENTITY_KEYS = {"user_id", "userid", "user", "email", "token", "authorization"}
+_TOOL_SCHEMA_CACHE_TTL_S = 300.0
+_TOOL_SCHEMA_CACHE: dict[str, tuple[float, list[dict[str, Any]]]] = {}
 
 
 @dataclass
@@ -36,12 +40,18 @@ class McpToolClient:
         self._stack = AsyncExitStack()
         self._client: Client | None = None
         self.tools: list[dict[str, Any]] = []
+        self.tool_schema_cache_hit = False
 
     async def __aenter__(self) -> "McpToolClient":
         try:
             http = httpx2.AsyncClient(headers={"Authorization": f"Bearer {self._token}"}, timeout=self._timeout)
             await self._stack.enter_async_context(http)
             self._client = await self._stack.enter_async_context(Client(streamable_http_client(self._url, http_client=http)))
+            cached = _TOOL_SCHEMA_CACHE.get(self._url)
+            if cached is not None and time.monotonic() - cached[0] < _TOOL_SCHEMA_CACHE_TTL_S:
+                self.tools = copy.deepcopy(cached[1])
+                self.tool_schema_cache_hit = True
+                return self
             listed = await self._client.list_tools()
         except Exception as exc:  # network, 401, protocol errors
             await self._stack.aclose()
@@ -50,6 +60,7 @@ class McpToolClient:
         self.tools = [{"type": "function", "function": {"name": t.name, "description": t.description or "",
                                                         "parameters": t.input_schema}}
                     for t in listed.tools if t.name in ALLOWED_TOOLS]
+        _TOOL_SCHEMA_CACHE[self._url] = (time.monotonic(), copy.deepcopy(self.tools))
         return self
 
 

@@ -9,12 +9,15 @@ from typing import Any
 from app.commerce import eta, injection
 from app.commerce.pricing import PricingConfig
 from app.core.config import Settings, get_settings
+from app.core.logging import get_logger
 from app.models import Dish, Restaurant
 
 try:
     from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 except ImportError:  # pragma: no cover
     ZoneInfo = None  # type: ignore
+
+log = get_logger("common")
 
 
 def pricing_cfg(s: Settings | None = None) -> PricingConfig:
@@ -32,8 +35,18 @@ def city_centres(s: Settings | None = None) -> dict[str, tuple[float, float]]:
     s = s or get_settings()
     centres = dict(eta.CITY_CENTRES)
     if s.city_centres_json:
-        for city, pair in json.loads(s.city_centres_json).items():
-            centres[city] = (float(pair[0]), float(pair[1]))
+        try:
+            configured = json.loads(s.city_centres_json)
+            if not isinstance(configured, dict):
+                raise ValueError("expected a JSON object")
+            overrides: dict[str, tuple[float, float]] = {}
+            for city, pair in configured.items():
+                if not isinstance(city, str) or not isinstance(pair, (list, tuple)) or len(pair) != 2:
+                    raise ValueError("each city centre must be a two-number array")
+                overrides[city] = (float(pair[0]), float(pair[1]))
+            centres.update(overrides)
+        except (TypeError, ValueError, json.JSONDecodeError):
+            log.warning("invalid CITY_CENTRES_JSON; using built-in city centres")
     return centres
 
 

@@ -2,6 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  color-scheme: light;
+  --tg-cream: #fbf3e4;
+  --tg-paper: #fffaf0;
+  --tg-white: #ffffff;
+  --tg-ink: #241b17;
+  --tg-ink-soft: #5e5149;
+  --tg-line: #e8d9bc;
+  --tg-chili: #d3361d;
+  --tg-chili-dark: #a82612;
+  --tg-saffron: #f2a20f;
+  --tg-saffron-soft: #fdefc8;
+  --tg-leaf-soft: #dcefe2;
+  --tg-leaf: #2f7a4f;
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;

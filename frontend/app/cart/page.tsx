@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, Check, Clock3, RefreshCw, ShoppingBag, Sparkles, Store } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Clock3, RefreshCw, Sparkles, Store } from "lucide-react";
 import { CartItemRow } from "@/components/cart/CartItemRow";
+import { EmptyCartIllustration } from "@/components/cart/EmptyCartIllustration";
 import { CartStatus } from "@/components/cart/CartStatus";
 import { PriceBreakdown } from "@/components/cart/PriceBreakdown";
 import { AppHeader } from "@/components/ui/AppHeader";
@@ -32,8 +33,8 @@ function CartContent() {
           <ErrorBanner className="cart-error" title="Your cart could not load" action={<button type="button" onClick={() => void refetch()} className="cart-retry"><RefreshCw size={14} /> Try again</button>}>{error}</ErrorBanner>
         ) : empty ? (
           <motion.section className="cart-empty" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-            <div className="cart-empty-art"><span className="empty-orbit empty-orbit-a" /><span className="empty-orbit empty-orbit-b" /><span className="empty-bag"><ShoppingBag size={45} strokeWidth={1.2} /></span><Sparkles className="empty-spark empty-spark-a" size={16} /><Sparkles className="empty-spark empty-spark-b" size={11} /></div>
-            <p className="cart-empty-kicker">A blank page for a good meal</p><h2>Nothing on the table<br />just yet.</h2><p className="cart-empty-copy">Tell Genie what sounds good and we’ll build your selection together.</p>
+            <EmptyCartIllustration />
+            <p className="cart-empty-kicker">A blank page for a good meal</p><h2>Your cart is empty</h2><p className="cart-empty-copy">Tell Genie what sounds good and we’ll build your selection together.</p>
             <Link href="/genie" className={buttonClass("primary", "lg", "cart-primary-button")}>Find something delicious <ArrowRight size={16} /></Link>
           </motion.section>
         ) : cart ? (

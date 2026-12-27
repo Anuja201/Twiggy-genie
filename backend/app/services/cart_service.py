@@ -8,7 +8,7 @@ from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.commerce import eta as eta_mod
 from app.commerce import pricing, rules
@@ -41,7 +41,9 @@ class CartEval:
 
 
 def active_cart(session: Session, user_id: str, create: bool = False) -> Cart | None:
-    cart = session.scalar(select(Cart).where(Cart.user_id == user_id, Cart.status == "ACTIVE"))
+    cart_query = (select(Cart).options(selectinload(Cart.items).joinedload(CartItem.dish))
+                  .where(Cart.user_id == user_id, Cart.status == "ACTIVE"))
+    cart = session.scalar(cart_query)
     if cart is None and create:
         cart = Cart(user_id=user_id)
         session.add(cart)
@@ -49,7 +51,7 @@ def active_cart(session: Session, user_id: str, create: bool = False) -> Cart | 
             session.flush()
         except IntegrityError:  # concurrent creation: the partial unique index protects us
             session.rollback()
-            cart = session.scalar(select(Cart).where(Cart.user_id == user_id, Cart.status == "ACTIVE"))
+            cart = session.scalar(cart_query)
     return cart
 
 

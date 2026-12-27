@@ -19,11 +19,17 @@ function Card({ card, onAddDish }: { card: ChatCard; onAddDish: Props["onAddDish
   switch (card.kind) {
     case "restaurants":
       return (
-        <div className="space-y-3">
-          {card.restaurants.map((r) => (
-            <RestaurantCard key={r.id} restaurant={r} onAddDish={onAddDish} />
-          ))}
-        </div>
+        <section className="restaurant-recommendations" aria-label="Restaurant recommendations">
+          <header className="restaurant-recommendations-heading">
+            <p>Genie recommendations</p>
+            <h3>Restaurants picked for you</h3>
+          </header>
+          <div className="space-y-3">
+            {card.restaurants.map((r) => (
+              <RestaurantCard key={r.id} restaurant={r} onAddDish={onAddDish} />
+            ))}
+          </div>
+        </section>
       );
     case "menu":
       return (

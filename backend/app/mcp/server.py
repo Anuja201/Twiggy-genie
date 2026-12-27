@@ -1,6 +1,6 @@
 """Remote MCP server (official MCP Python SDK, Streamable HTTP, endpoint /mcp).
 
-Exactly eight tools. Every tool call re-authenticates the Bearer token from the request
+Commerce tools. Every tool call re-authenticates the Bearer token from the request
 headers; the user id is NEVER an argument. ``build_mcp_app`` accepts any backend object with
 the ``ToolBackend`` methods, so the transport/auth/schema layer is testable without a database.
 """
@@ -25,7 +25,7 @@ from app.mcp.models import (AddToCartResult, CancelResult, CartResult, MenuResul
 
 log = get_logger("mcp")
 
-TOOL_NAMES = ("search_restaurants", "get_menu", "add_to_cart", "view_cart",
+TOOL_NAMES = ("search_restaurants", "get_menu", "add_to_cart", "remove_from_cart", "view_cart",
               "preview_order", "place_order", "track_order", "cancel_order")
 
 CityName = Literal["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune"]
@@ -37,6 +37,7 @@ class ToolBackend(Protocol):
     def search_restaurants(self, authorization: str | None, **kw: Any) -> dict: ...
     def get_menu(self, authorization: str | None, restaurant_id: str) -> dict: ...
     def add_to_cart(self, authorization: str | None, dish_id: str, quantity: int = 1, budget: float | None = None) -> dict: ...
+    def remove_from_cart(self, authorization: str | None, dish_id: str) -> dict: ...
     def view_cart(self, authorization: str | None, budget: float | None = None) -> dict: ...
     def preview_order(self, authorization: str | None, budget: float | None = None) -> dict: ...
     def place_order(self, authorization: str | None, confirmation_id: str | None, high_value_ack: bool = False) -> dict: ...
@@ -109,6 +110,14 @@ def build_mcp_server(backend: ToolBackend) -> MCPServer:
     ) -> AddToCartResult:
         """Add a dish to the authenticated customer's cart. Rejects dishes that violate diet, allergens or budget, unavailable dishes, closed restaurants, and dishes from a second restaurant."""
         return AddToCartResult(**await _call(backend.add_to_cart, ctx, dish_id=dish_id, quantity=quantity, budget=budget))
+
+    @mcp.tool()
+    async def remove_from_cart(
+        ctx: Context,
+        dish_id: Annotated[str, Field(pattern=r"^D\d{4}$", description="Dish id of an item already in the customer's cart.")],
+    ) -> CartResult:
+        """Remove one selected dish from the authenticated customer's cart."""
+        return CartResult(**await _call(backend.remove_from_cart, ctx, dish_id=dish_id))
 
     @mcp.tool()
     async def view_cart(ctx: Context, budget: Annotated[float | None, Field(ge=0)] = None) -> CartResult:

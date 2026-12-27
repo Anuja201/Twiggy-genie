@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { ShoppingBag } from "lucide-react";
+import { EmptyCartIllustration } from "@/components/cart/EmptyCartIllustration";
 import { CartItemRow } from "@/components/cart/CartItemRow";
 import { CartStatus } from "@/components/cart/CartStatus";
 import { PriceBreakdown } from "@/components/cart/PriceBreakdown";
 import { buttonClass } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorBanner } from "@/components/ui/ErrorBanner";
 import { Skeleton } from "@/components/ui/Skeleton";
 import type { CartApi } from "@/hooks/useCart";
@@ -39,12 +39,11 @@ export function CartPanel({ cartApi }: { cartApi: CartApi }) {
             {error}
           </ErrorBanner>
         ) : empty ? (
-          <EmptyState
-            icon={<ShoppingBag className="h-6 w-6" aria-hidden="true" />}
-            title="Your cart is empty"
-            description="Ask the genie for something to eat and it will add dishes here."
-            className="py-10"
-          />
+          <div className="cart-panel-empty">
+            <EmptyCartIllustration compact />
+            <h3>Your cart is empty</h3>
+            <p>Ask the genie for something to eat and it will add dishes here.</p>
+          </div>
         ) : (
           <>
             <ul className="divide-y divide-line">

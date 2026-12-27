@@ -31,7 +31,7 @@ export function DishCard({ dish, onAdd, compact }: Props) {
   return (
     <article
       className={cn(
-        "flex gap-3 rounded-2xl border border-line bg-white p-3 transition duration-200 hover:border-saffron/70 hover:shadow-lift",
+        "dish-card flex min-w-0 gap-3 rounded-2xl border border-line bg-white p-3 transition duration-200 hover:border-saffron/70 hover:shadow-lift",
         !dish.is_available && "opacity-60",
         compact ? "items-start" : "items-stretch",
       )}
