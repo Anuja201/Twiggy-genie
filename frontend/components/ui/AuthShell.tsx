@@ -1,33 +1,35 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { motion } from "framer-motion";
+import { ArrowUpRight, Check, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
-import { Logo } from "@/components/ui/Logo";
+import { LampMark } from "@/components/ui/Logo";
+import "./auth-redesign.css";
 
 export function AuthShell({ title, subtitle, children, wide }: { title: string; subtitle: string; children: ReactNode; wide?: boolean }) {
   return (
-    <div className="grid min-h-screen lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      <aside className="relative hidden overflow-hidden bg-ink p-10 text-cream lg:flex lg:flex-col lg:justify-between">
-        <div className="[&_span]:text-cream">
-          <Logo />
-        </div>
-        <div className="relative z-10 max-w-sm">
-          <p className="font-display text-4xl font-medium leading-tight">
-            Tell it what you want. Check every rupee. Then say yes.
-          </p>
-          <p className="mt-4 text-sm text-cream/70">
-            Nothing is ordered until you confirm the preview with its full price breakdown.
-          </p>
-        </div>
-        <div aria-hidden="true" className="absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-chili/80 blur-sm" />
-        <div aria-hidden="true" className="absolute -bottom-10 right-32 h-40 w-40 rounded-full bg-saffron" />
+    <div className="auth-experience">
+      <aside className="auth-visual">
+        <Image src="https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=1600&q=86" alt="A beautifully plated meal on a dinner table" fill priority unoptimized sizes="(max-width: 800px) 100vw, 42vw" className="auth-photo" />
+        <div className="auth-photo-shade" />
+        <Link href="/" className="auth-brand" aria-label="Twiggy Genie home"><LampMark className="auth-brand-icon" /><span>Twiggy <b>Genie</b></span></Link>
+        <motion.div className="auth-story" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7, delay: .12 }}>
+          <p className="auth-overline"><Sparkles size={13} /> A LITTLE MAGIC FOR YOUR APPETITE</p>
+          <p className="auth-story-title">Good food<br />finds its way<br /><em>to you.</em></p>
+          <p className="auth-story-copy">Tell Genie what you’re in the mood for. We’ll find the possibilities, and you stay in charge of every order.</p>
+          <div className="auth-assurances"><span><Check size={14} /> Your preferences matter</span><span><Check size={14} /> You confirm before checkout</span></div>
+        </motion.div>
+        <div className="auth-photo-caption"><span>TWIGGY GENIE</span><span>GOOD TASTE, GOOD INSTINCTS <i>✳</i></span></div>
       </aside>
-      <main className="flex items-start justify-center px-4 py-10 sm:px-8 lg:items-center">
-        <div className={wide ? "w-full max-w-xl" : "w-full max-w-md"}>
-          <div className="mb-8 lg:hidden">
-            <Logo />
-          </div>
-          <h1 className="font-display text-3xl font-semibold text-ink">{title}</h1>
-          <p className="mb-7 mt-1.5 text-sm text-ink-soft">{subtitle}</p>
-          {children}
-        </div>
+      <main className="auth-main">
+        <div className="auth-mobile-brand"><Link href="/" className="auth-brand" aria-label="Twiggy Genie home"><LampMark className="auth-brand-icon" /><span>Twiggy <b>Genie</b></span></Link></div>
+        <motion.section className={`auth-panel ${wide ? "auth-panel-wide" : ""}`} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .55, ease: [0.22, 1, 0.36, 1] }}>
+          <div className="auth-heading"><p className="auth-kicker">YOUR TABLE IS WAITING</p><h1>{title}</h1><p className="auth-subtitle">{subtitle}</p></div>
+          <div className="auth-panel-content">{children}</div>
+          <div className="auth-bottom-note"><span>Thoughtful food, one conversation at a time.</span><ArrowUpRight size={14} /></div>
+        </motion.section>
       </main>
     </div>
   );

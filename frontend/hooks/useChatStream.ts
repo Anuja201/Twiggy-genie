@@ -11,6 +11,7 @@ import type {
   OrderView,
   RestaurantCardData,
   RestaurantInfo,
+  CartView,
   ToolCallEvent,
   ToolResultEvent,
 } from "@/types/api";
@@ -40,8 +41,8 @@ export interface ChatMessage {
 }
 
 interface Options {
-  /** Called whenever the cart may have changed; the owner must refetch GET /api/cart. */
-  onCartChanged: () => void;
+  /** Receives the cart snapshot emitted by chat, or no value when a fallback refetch is needed. */
+  onCartChanged: (cart?: CartView) => void;
   onConversationSaved?: () => void;
 }
 
@@ -122,7 +123,8 @@ export function useChatStream({ onCartChanged, onConversationSaved }: Options) {
         case "tool_call": {
           const d = parseFrameJSON<ToolCallEvent>(frame);
           if (!d || !d.id) break;
-          const step: ToolStep = { id: d.id, name: d.name, label: d.label || d.name, status: "running" };
+          const name = d.name?.trim() || "tool";
+          const step: ToolStep = { id: d.id, name, label: d.label?.trim() || name.replaceAll("_", " "), status: "running" };
           patch(aid, (m) => ({
             ...m,
             tools: m.tools.some((t) => t.id === d.id) ? m.tools.map((t) => (t.id === d.id ? step : t)) : [...m.tools, step],
@@ -134,19 +136,18 @@ export function useChatStream({ onCartChanged, onConversationSaved }: Options) {
           if (!d) break;
           const card = cardFromToolResult(d);
           patch(aid, (m) => {
-            const exists = m.tools.some((t) => t.id === d.id);
+            const prior = m.tools.find((t) => t.id === d.id);
             const status: ToolStep["status"] = d.ok ? "done" : "error";
-            const tools = exists
-              ? m.tools.map((t) => (t.id === d.id ? { ...t, status, summary: d.summary } : t))
-              : [...m.tools, { id: d.id, name: d.name, label: d.name, status, summary: d.summary }];
+            const name = d.name?.trim() || prior?.name || "tool";
+            const label = name === "tool" ? prior?.label || "Tool activity" : name.replaceAll("_", " ");
+            const tools = prior
+              ? m.tools.map((t) => (t.id === d.id ? { ...t, name, label, status, summary: d.summary } : t))
+              : [...m.tools, { id: d.id, name, label, status, summary: d.summary }];
             return { ...m, tools, cards: card ? upsertCard(m.cards, card) : m.cards };
           });
-          if (d.cart_changed) cbRef.current.onCartChanged();
           break;
         }
         case "cart":
-          // Payload is a convenience copy; the DB is the source of truth, so refetch.
-          cbRef.current.onCartChanged();
           break;
         case "preview": {
           const p = parseFrameJSON<OrderPreview>(frame);
@@ -191,6 +192,7 @@ export function useChatStream({ onCartChanged, onConversationSaved }: Options) {
       const ctrl = new AbortController();
       abortRef.current = ctrl;
       let receivedDone = false;
+      let cartRefreshPending = false;
       try {
         const res = await openStream(api.chatPath, {
           method: "POST",
@@ -199,6 +201,19 @@ export function useChatStream({ onCartChanged, onConversationSaved }: Options) {
         });
         for await (const frame of readSSE(res.body as ReadableStream<Uint8Array>)) {
           if (frame.event === "done") receivedDone = true;
+          if (frame.event === "tool_result") {
+            const result = parseFrameJSON<ToolResultEvent>(frame);
+            if (result?.cart_changed) cartRefreshPending = true;
+          } else if (frame.event === "cart") {
+            const snapshot = parseFrameJSON<CartView>(frame);
+            if (snapshot) {
+              cbRef.current.onCartChanged(snapshot);
+              cartRefreshPending = false;
+            }
+          } else if (frame.event === "done" && cartRefreshPending) {
+            cbRef.current.onCartChanged();
+            cartRefreshPending = false;
+          }
           handleFrame(aid, frame);
         }
         if (!receivedDone) {
@@ -219,6 +234,7 @@ export function useChatStream({ onCartChanged, onConversationSaved }: Options) {
           patch(aid, (m) => ({ ...m, error: getErrorMessage(e) }));
         }
       } finally {
+        if (cartRefreshPending) cbRef.current.onCartChanged();
         patch(aid, (m) => ({
           ...m,
           streaming: false,

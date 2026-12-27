@@ -15,7 +15,7 @@ export function CartPanel({ cartApi }: { cartApi: CartApi }) {
   const empty = !cart || cart.items.length === 0;
 
   return (
-    <section aria-label="Your cart" className="flex h-full min-h-0 flex-col">
+    <section aria-label="Your cart" className="chat-cart-panel flex h-full min-h-0 flex-col">
       <header className="border-b border-line px-5 py-4 pr-12 lg:pr-5">
         <div className="flex items-center justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[0.16em] text-chili-dark">Your order</p><h2 className="font-display text-xl font-semibold">Your cart</h2></div><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-cream text-chili"><ShoppingBag className="h-4 w-4" aria-hidden="true" /></span></div>
         {cart?.restaurant && <p className="mt-2 truncate rounded-lg bg-cream px-3 py-2 text-xs font-medium text-ink-soft">Items from <span className="font-semibold text-ink">{cart.restaurant.name}</span></p>}

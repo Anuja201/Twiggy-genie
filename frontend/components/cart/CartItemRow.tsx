@@ -1,7 +1,8 @@
+import { motion } from "framer-motion";
+import { inr } from "@/lib/format";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { VegMark } from "@/components/ui/VegMark";
 import { FoodArtwork } from "@/components/ui/FoodArtwork";
-import { inr } from "@/lib/format";
 import type { CartItem } from "@/types/api";
 
 interface Props {
@@ -16,8 +17,8 @@ const stepBtn =
 
 export function CartItemRow({ item, busy, onQuantity, onRemove }: Props) {
   return (
-    <li className="flex gap-3 py-4">
-      <FoodArtwork className="h-16 w-16 shrink-0 rounded-xl" />
+    <motion.li className="cart-item-row flex gap-3 py-4" layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 28, height: 0, marginTop: 0, marginBottom: 0 }} transition={{ duration: .24 }}>
+      <FoodArtwork className="cart-thumb h-16 w-16 shrink-0 rounded-xl" />
       <div className="min-w-0 flex-1">
         <p className="flex items-start gap-1.5 text-sm font-semibold leading-snug text-ink"><VegMark type={item.veg_type} className="mt-0.5 shrink-0" /><span className="line-clamp-2">{item.name}</span></p>
         <p className="text-xs text-ink-soft">{inr(item.unit_price)} each</p>
@@ -27,12 +28,12 @@ export function CartItemRow({ item, busy, onQuantity, onRemove }: Props) {
               type="button"
               className={stepBtn}
               disabled={busy}
-              onClick={() => onQuantity(item.dish_id, item.quantity - 1)}
+              onClick={() => item.quantity <= 1 ? onRemove(item.dish_id) : onQuantity(item.dish_id, item.quantity - 1)}
               aria-label={item.quantity <= 1 ? `Remove ${item.name}` : `Decrease quantity of ${item.name}`}
             >
               <Minus className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
-            <span className="min-w-[1.75rem] text-center text-sm font-semibold tabular-nums" aria-live="polite">
+            <span className="cart-quantity min-w-[1.75rem] text-center text-sm font-semibold tabular-nums" aria-live="polite">
               {item.quantity}
             </span>
             <button
@@ -56,7 +57,7 @@ export function CartItemRow({ item, busy, onQuantity, onRemove }: Props) {
           </button>
         </div>
       </div>
-      <p className="text-sm font-semibold tabular-nums text-ink">{inr(item.line_total)}</p>
-    </li>
+      <p className="cart-line-total text-sm font-semibold tabular-nums text-ink">{inr(item.line_total)}</p>
+    </motion.li>
   );
 }

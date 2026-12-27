@@ -1,12 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
+import Image from "next/image";
+import { AnimatePresence, motion } from "framer-motion";
 import { Check, CircleHelp, Sparkles } from "lucide-react";
 import { Composer } from "@/components/chat/Composer";
 import { MessageBubble } from "@/components/chat/MessageBubble";
 import { ErrorBanner } from "@/components/ui/ErrorBanner";
 import { SkeletonList } from "@/components/ui/Skeleton";
 import { FoodArtwork } from "@/components/ui/FoodArtwork";
+import "./chat-redesign.css";
 import type { CartApi } from "@/hooks/useCart";
 import type { ChatApi } from "@/hooks/useChatStream";
 import type { DishCard } from "@/types/api";
@@ -40,30 +43,30 @@ export function ChatWindow({ chat, cartApi, userName }: Props) {
   );
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <header className="flex items-center justify-between border-b border-line/80 bg-cream/75 px-4 py-3 sm:px-6">
+    <div className="chat-window flex h-full min-h-0 flex-col">
+      <header className="chat-topbar flex items-center justify-between border-b border-line/80 bg-cream/75 px-4 py-3 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-chili text-white shadow-lift"><Sparkles className="h-4 w-4" aria-hidden="true" /></span>
+          <motion.span className="genie-avatar flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-chili text-white shadow-lift" animate={{ boxShadow: ["0 0 0 rgba(246,173,20,0)", "0 0 24px rgba(246,173,20,.25)", "0 0 0 rgba(246,173,20,0)"] }} transition={{ duration: 3.5, repeat: Infinity }}><Sparkles className="h-4 w-4" aria-hidden="true" /></motion.span>
           <div className="min-w-0"><h1 className="truncate font-display text-base font-semibold">Your food genie</h1><p className="text-[11px] text-ink-soft">A good meal starts with a conversation</p></div>
         </div>
-        <span className="hidden items-center gap-1.5 rounded-full border border-line bg-paper px-3 py-1.5 text-[11px] font-medium text-ink-soft sm:inline-flex"><span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden="true" /> Ready to help</span>
+        <span className="genie-ready hidden items-center gap-1.5 rounded-full border border-line bg-paper px-3 py-1.5 text-[11px] font-medium text-ink-soft sm:inline-flex"><span className="h-1.5 w-1.5 rounded-full bg-leaf" aria-hidden="true" /> Ready to help</span>
       </header>
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-6">
+      <div className="chat-scroll min-h-0 flex-1 overflow-y-auto px-4 py-6">
         <div className="mx-auto max-w-3xl space-y-6">
-          {historyError && <ErrorBanner>{historyError}</ErrorBanner>}
+          {historyError && <ErrorBanner className="chat-error">{historyError}</ErrorBanner>}
           {loadingHistory ? (
             <SkeletonList rows={4} />
           ) : messages.length === 0 ? (
-            <div className="mx-auto grid max-w-3xl items-center gap-5 py-5 sm:py-8 md:grid-cols-[1fr_0.8fr] md:gap-8">
+            <motion.div className="genie-welcome mx-auto grid max-w-3xl items-center gap-5 py-5 sm:py-8 md:grid-cols-[1fr_0.8fr] md:gap-8" initial={{ opacity: 0, y: 17 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .55 }}>
               <div>
-                <span className="inline-flex items-center gap-2 rounded-full bg-saffron-soft px-3 py-1.5 text-xs font-semibold text-saffron-dark"><Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Your table, your way</span>
+                <span className="welcome-tag inline-flex items-center gap-2 rounded-full bg-saffron-soft px-3 py-1.5 text-xs font-semibold text-saffron-dark"><Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Your table, your way</span>
                 <h2 className="mt-4 font-display text-3xl font-semibold leading-tight sm:text-4xl">
                   {userName ? `What sounds good, ${userName.split(" ")[0]}?` : "What sounds good today?"}
                 </h2>
                 <p className="mt-3 max-w-md text-sm leading-6 text-ink-soft">
                   Tell Genie what you’re craving, set a budget, or mention a dietary need. Explore a menu, fill your cart, then review before you confirm.
                 </p>
-                <div className="mt-5 flex items-start gap-2 rounded-xl border border-leaf/20 bg-leaf-soft/50 p-3 text-xs leading-5 text-ink-soft">
+                <div className="welcome-assurance mt-5 flex items-start gap-2 rounded-xl border border-leaf/20 bg-leaf-soft/50 p-3 text-xs leading-5 text-ink-soft">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-leaf" aria-hidden="true" />
                   <span>Your saved diet and allergens are applied to search. Orders always need your confirmation.</span>
                 </div>
@@ -73,24 +76,26 @@ export function ChatWindow({ chat, cartApi, userName }: Props) {
                 <p className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-ink-soft"><CircleHelp className="h-3.5 w-3.5" aria-hidden="true" /> Try asking</p>
                 <div className="flex max-w-3xl flex-wrap gap-2">
                 {SUGGESTIONS.map((s) => (
-                  <button
+                  <motion.button
                     key={s}
                     type="button"
                     onClick={() => void send(s)}
                     disabled={busy}
-                    className="rounded-full border border-line bg-white px-3.5 py-2 text-left text-xs font-medium text-ink-soft shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-saffron hover:text-ink hover:shadow-lift disabled:opacity-50 sm:text-sm"
+                    whileHover={{ y: -2 }} whileTap={{ scale: .98 }} className="suggestion-pill rounded-full border border-line bg-white px-3.5 py-2 text-left text-xs font-medium text-ink-soft shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-saffron hover:text-ink hover:shadow-lift disabled:opacity-50 sm:text-sm"
                   >
                     {s}
-                  </button>
+                  </motion.button>
                 ))}
               </div>
               </div>
-            </div>
+            </motion.div>
           ) : (
-            <div role="log" aria-label="Conversation" className="space-y-6">
+            <div role="log" aria-label="Conversation" className="chat-log space-y-6">
+              <AnimatePresence initial={false}>
               {messages.map((m) => (
                 <MessageBubble key={m.id} message={m} onAddDish={addDish} />
               ))}
+              </AnimatePresence>
             </div>
           )}
           <div ref={endRef} />

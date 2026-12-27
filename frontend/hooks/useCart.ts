@@ -37,6 +37,14 @@ export function useCart() {
     }
   }, []);
 
+  const applySnapshot = useCallback((snapshot: CartView) => {
+    seq.current += 1; // invalidate any older in-flight GET
+    if (!mounted.current) return;
+    setCart(snapshot);
+    setError(null);
+    setLoading(false);
+  }, []);
+
   useEffect(() => {
     void refetch();
   }, [refetch]);
@@ -73,7 +81,7 @@ export function useCart() {
   );
   const removeItem = useCallback((dishId: string) => mutate(dishId, () => api.removeCartItem(dishId)), [mutate]);
 
-  return { cart, loading, error, busyId, refetch, addItem, setQuantity, removeItem };
+  return { cart, loading, error, busyId, refetch, applySnapshot, addItem, setQuantity, removeItem };
 }
 
 export type CartApi = ReturnType<typeof useCart>;

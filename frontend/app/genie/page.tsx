@@ -27,7 +27,7 @@ interface SidebarProps {
 function Sidebar({ items, loading, error, activeId, onNew, onPick }: SidebarProps) {
   const { user, logout } = useAuth();
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="genie-sidebar flex h-full min-h-0 flex-col">
       <div className="px-4 py-4 pr-12 lg:pr-4">
         <Logo href="/genie" />
       </div>
@@ -35,7 +35,7 @@ function Sidebar({ items, loading, error, activeId, onNew, onPick }: SidebarProp
         <button
           type="button"
           onClick={onNew}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-chili px-4 py-3 text-sm font-semibold text-white shadow-lift transition duration-200 hover:-translate-y-0.5 hover:bg-chili-dark hover:shadow-pop"
+          className="genie-new-button flex w-full items-center justify-center gap-2 rounded-xl bg-chili px-4 py-3 text-sm font-semibold text-white shadow-lift transition duration-200 hover:-translate-y-0.5 hover:bg-chili-dark hover:shadow-pop"
         >
           <MessageSquarePlus className="h-4 w-4" aria-hidden="true" />
           New conversation
@@ -100,7 +100,10 @@ function GenieApp() {
   const { user } = useAuth();
   const cartApi = useCart();
   const convs = useConversations();
-  const chat = useChatStream({ onCartChanged: cartApi.refetch, onConversationSaved: convs.refresh });
+  const chat = useChatStream({
+    onCartChanged: (snapshot) => (snapshot ? cartApi.applySnapshot(snapshot) : void cartApi.refetch()),
+    onConversationSaved: convs.refresh,
+  });
   const [menuOpen, setMenuOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
 
@@ -133,13 +136,13 @@ function GenieApp() {
   const itemCount = cartApi.cart?.items.reduce((n, i) => n + i.quantity, 0) ?? 0;
 
   return (
-    <div className="flex h-[100dvh] overflow-hidden">
-      <aside className="hidden w-64 shrink-0 border-r border-line bg-paper/80 xl:w-72 lg:block" aria-label="Sidebar">
+    <div className="genie-dark-shell flex h-[100dvh] overflow-hidden">
+      <aside className="genie-history-rail hidden w-64 shrink-0 border-r border-line bg-paper/80 xl:w-72 lg:block" aria-label="Sidebar">
         {sidebar}
       </aside>
 
       <main className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between border-b border-line bg-paper/80 px-3 py-2 lg:hidden">
+        <header className="genie-mobile-topbar flex items-center justify-between border-b border-line bg-paper/80 px-3 py-2 lg:hidden">
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
@@ -171,14 +174,14 @@ function GenieApp() {
         </div>
       </main>
 
-      <aside className="hidden w-[21rem] shrink-0 border-l border-line bg-paper/80 xl:w-[24rem] lg:block" aria-label="Cart">
+      <aside className="genie-cart-rail hidden w-[21rem] shrink-0 border-l border-line bg-paper/80 xl:w-[24rem] lg:block" aria-label="Cart">
         <CartPanel cartApi={cartApi} />
       </aside>
 
-      <Drawer open={menuOpen} onClose={closeMenu} side="left" label="menu" className="lg:hidden">
+      <Drawer open={menuOpen} onClose={closeMenu} side="left" label="menu" className="genie-dark-drawer lg:hidden">
         {sidebar}
       </Drawer>
-      <Drawer open={cartOpen} onClose={closeCart} side="right" label="cart" className="lg:hidden">
+      <Drawer open={cartOpen} onClose={closeCart} side="right" label="cart" className="genie-dark-drawer lg:hidden">
         <CartPanel cartApi={cartApi} />
       </Drawer>
     </div>

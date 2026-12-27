@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Eye, EyeOff } from "lucide-react";
 import { AuthShell } from "@/components/ui/AuthShell";
 import { Button } from "@/components/ui/Button";
 import { ChipGroup } from "@/components/ui/Chip";
@@ -27,6 +28,7 @@ export default function SignupPage() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     if (status === "authed") router.replace("/genie");
@@ -70,29 +72,31 @@ export default function SignupPage() {
 
   return (
     <AuthShell wide title="Make your first wish" subtitle="Tell us how you eat so the genie never suggests the wrong thing.">
-      <form onSubmit={submit} className="space-y-5">
-        {formError && <ErrorBanner>{formError}</ErrorBanner>}
-        <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label="Name" autoComplete="name" value={name} error={errors.name} onChange={(e) => setName(e.target.value)} />
+      <form onSubmit={submit} className="auth-form">
+        {formError && <ErrorBanner className="auth-form-error">{formError}</ErrorBanner>}
+        <div className="auth-form-grid">
+          <TextField label="Name" autoComplete="name" required value={name} error={errors.name} onChange={(e) => setName(e.target.value)} />
           <TextField
             label="Email"
             type="email"
             autoComplete="email"
+            required
             value={email}
             error={errors.email}
             onChange={(e) => setEmail(e.target.value)}
           />
         </div>
-        <TextField
+        <div className="auth-password-wrap"><TextField
           label="Password"
-          type="password"
+          type={showPassword ? "text" : "password"}
           autoComplete="new-password"
+          required
           hint="At least 8 characters."
           value={password}
           error={errors.password}
           onChange={(e) => setPassword(e.target.value)}
-        />
-        <div className="grid gap-4 sm:grid-cols-2">
+        /><button type="button" className="auth-password-toggle" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword((value) => !value)}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button></div>
+        <div className="auth-form-grid">
           <SelectField
             label="City"
             value={city}
@@ -106,13 +110,13 @@ export default function SignupPage() {
             options={DIETS.map((d) => ({ value: d.value, label: d.label }))}
           />
         </div>
-        <ChipGroup
+        <div className="auth-chip-group"><ChipGroup
           label="Allergens to avoid"
           options={ALLERGENS}
           value={allergens}
           onChange={setAllergens}
           hint="Dishes containing these are hidden from your results."
-        />
+        /></div>
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField
             label="Default budget (optional)"
@@ -132,11 +136,11 @@ export default function SignupPage() {
             onChange={(e) => setLine1(e.target.value)}
           />
         </div>
-        <Button type="submit" size="lg" loading={busy} className="w-full">
+        <Button type="submit" size="lg" loading={busy} className="auth-submit w-full">
           Create account
         </Button>
       </form>
-      <p className="mt-6 text-sm text-ink-soft">
+      <p className="auth-crosslink">
         Already have an account?{" "}
         <Link href="/login" className="font-semibold text-chili-dark underline-offset-2 hover:underline">
           Log in

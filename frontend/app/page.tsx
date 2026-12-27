@@ -1,12 +1,23 @@
 "use client";
 
+import { useEffect, useState, type CSSProperties, type PointerEvent } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { ArrowDown, ArrowRight, Check, Clock3, MapPin, MessageCircle, ShieldCheck, ShoppingBag, Sparkles } from "lucide-react";
-import { FoodArtwork } from "@/components/ui/FoodArtwork";
-import { Logo } from "@/components/ui/Logo";
-import { buttonClass } from "@/components/ui/Button";
+import Image from "next/image";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { ArrowDown, ArrowRight, ArrowUpRight, Check, Clock3, Menu, MessageCircle, Search, ShieldCheck, ShoppingBag, Sparkles, Star, X } from "lucide-react";
+import { LampMark } from "@/components/ui/Logo";
 import { useAuth } from "@/lib/auth";
+import { api } from "@/lib/api";
+import type { RestaurantCardData } from "@/types/api";
+
+const FOOD = {
+  hero: "https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=1800&q=88",
+  pasta: "https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=900&q=85",
+  burger: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=900&q=85",
+  bowl: "https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=900&q=85",
+};
+
+const NAV_ITEMS = [{ label: "Home", href: "#top" }, { label: "Discover", href: "#discover" }, { label: "How it works", href: "#how" }, { label: "Our story", href: "#about" }];
 
 const STEPS = [
   { icon: MessageCircle, number: "01", title: "Tell Genie what sounds good", body: "Share a craving, cuisine, budget or dietary preference in your own words." },
@@ -14,144 +25,119 @@ const STEPS = [
   { icon: ShieldCheck, number: "03", title: "Review before you order", body: "Check the address, items and full price. Your order is placed only after you confirm." },
 ];
 
-const PREFERENCES = [
-  { icon: Sparkles, title: "A conversation that gets you", body: "Describe the meal you want and refine the results as you go." },
-  { icon: ShieldCheck, title: "Your food preferences stay in view", body: "Your saved diet and allergens are used to filter restaurant and menu results." },
-  { icon: Clock3, title: "Clear before checkout", body: "Review the itemized total and estimated delivery time before confirming." },
+const CATEGORIES = [
+  { name: "Noodles & pasta", image: FOOD.pasta, className: "category-wide" },
+  { name: "Stacked & savoury", image: FOOD.burger, className: "" },
+  { name: "Fresh bowls", image: FOOD.bowl, className: "" },
 ];
+
+function useSwarmCursor() {
+  const [point, setPoint] = useState({ x: -200, y: -200 });
+  const reduceMotion = useReducedMotion();
+  useEffect(() => {
+    if (reduceMotion || window.matchMedia("(pointer: coarse)").matches) return;
+    let frame = 0;
+    const move = (event: MouseEvent) => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => setPoint({ x: event.clientX, y: event.clientY }));
+    };
+    window.addEventListener("mousemove", move, { passive: true });
+    return () => { cancelAnimationFrame(frame); window.removeEventListener("mousemove", move); };
+  }, [reduceMotion]);
+  if (reduceMotion) return null;
+  return <div aria-hidden="true" className="swarm-pointer">{Array.from({ length: 7 }, (_, index) => <i key={index} style={{ left: point.x, top: point.y, "--particle-delay": `${index * 32}ms`, "--particle-size": `${5 - Math.min(index, 3) * 0.7}px` } as CSSProperties} />)}</div>;
+}
+
+function Reveal({ children, className = "", delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
+  return <motion.div className={className} initial={{ opacity: 0, y: 26 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.18 }} transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}>{children}</motion.div>;
+}
+
+function TiltCard({ restaurant, index, href }: { restaurant: RestaurantCardData; index: number; href: string }) {
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const onMove = (event: PointerEvent<HTMLElement>) => {
+    if (event.pointerType !== "mouse") return;
+    const box = event.currentTarget.getBoundingClientRect();
+    setTilt({ x: (event.clientY - box.top - box.height / 2) / 24, y: (box.width / 2 - (event.clientX - box.left)) / 24 });
+  };
+  return (
+    <motion.article className="restaurant-card" onPointerMove={onMove} onPointerLeave={() => setTilt({ x: 0, y: 0 })} style={{ transform: `perspective(900px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)` }} whileHover={{ y: -5 }} transition={{ type: "spring", stiffness: 180, damping: 20 }}>
+      <Link href={href} className="restaurant-card-link">
+      <div className="restaurant-photo"><Image src={[FOOD.pasta, FOOD.bowl, FOOD.burger][index % 3]} alt="A freshly prepared meal" fill sizes="(max-width: 700px) 100vw, 33vw" unoptimized /><span className="photo-index">TG / 0{index + 1}</span><span className="rating-pill"><Star size={13} fill="currentColor" /> {restaurant.rating.toFixed(1)}</span></div>
+      <div className="restaurant-meta"><div><h3>{restaurant.name}</h3><p>{restaurant.cuisine} <span>·</span> {restaurant.price_band}</p></div><ArrowUpRight size={19} /></div>
+      <div className="restaurant-foot"><span><Clock3 size={14} /> {restaurant.eta_minutes ? `${restaurant.eta_minutes} min` : restaurant.eta_note}</span><span className={restaurant.is_open ? "open-label" : "closed-label"}>{restaurant.is_open ? "Open now" : "Closed"}</span></div>
+      </Link>
+    </motion.article>
+  );
+}
 
 export default function LandingPage() {
   const { status } = useAuth();
-  const authed = status === "authed";
-  const startHref = authed ? "/genie" : "/signup";
+  const [restaurants, setRestaurants] = useState<RestaurantCardData[]>([]);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [activeNav, setActiveNav] = useState("Home");
+  const startHref = status === "authed" ? "/genie" : "/signup";
+  const { scrollYProgress } = useScroll();
+  const heroScale = useTransform(scrollYProgress, [0, 0.22], [1, 1.12]);
+  const heroY = useTransform(scrollYProgress, [0, 0.22], [0, 48]);
+
+  useEffect(() => {
+    let active = true;
+    api.searchRestaurants({ limit: 3 }).then((data) => { if (active) setRestaurants(data.restaurants); }).catch(() => { if (active) setRestaurants([]); });
+    return () => { active = false; };
+  }, []);
 
   return (
-    <div className="overflow-hidden">
-      <header className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8">
-        <Logo />
-        <nav aria-label="Account" className="flex items-center gap-2 sm:gap-3">
-          <Link href="#how" className="hidden rounded-full px-4 py-2 text-sm font-semibold text-ink-soft transition hover:bg-paper hover:text-ink sm:inline-flex">How it works</Link>
-          {authed ? (
-            <Link href="/genie" className={buttonClass("primary", "md")}>Open Genie <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-          ) : (
-            <>
-              <Link href="/login" className={buttonClass("ghost", "md")}>Log in</Link>
-              <Link href="/signup" className={buttonClass("primary", "md")}>Get started <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-            </>
-          )}
+    <div className="tg-home">
+      <SwarmCursor />
+      <header className="tg-nav">
+        <Link href="/" className="brand-lockup" aria-label="Twiggy Genie home"><LampMark className="brand-mark" /><span>Twiggy <b>Genie</b></span></Link>
+        <nav className={`nav-links ${menuOpen ? "nav-open" : ""}`} aria-label="Main navigation">
+          {NAV_ITEMS.map((item) => <Link href={item.href} key={item.label} onClick={() => { setActiveNav(item.label); setMenuOpen(false); }}>{item.label}{activeNav === item.label && <motion.span layoutId="nav-glow" className="nav-glow" transition={{ type: "spring", stiffness: 330, damping: 28 }} />}</Link>)}
         </nav>
+        <div className="nav-actions"><Link href="/login" className="nav-login">Log in</Link><Link href={startHref} className="tg-button tg-button-gold nav-cta">Meet your Genie <ArrowRight size={15} /></Link></div>
+        <button className="mobile-menu" aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X /> : <Menu />}</button>
       </header>
 
-      <main>
-        <section className="mx-auto grid max-w-7xl items-center gap-10 px-5 pb-16 pt-8 sm:px-8 md:pb-24 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14 lg:pt-12">
-          <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.55 }} className="relative z-10">
-            <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-saffron/40 bg-saffron-soft/70 px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.13em] text-saffron-dark">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Your personal food genie
-            </p>
-            <h1 className="max-w-2xl font-display text-[2.9rem] font-semibold leading-[1.04] tracking-[-0.045em] sm:text-6xl xl:text-7xl">
-              Your cravings.<br /><span className="text-chili">One conversation</span><br />away.
-            </h1>
-            <p className="mt-6 max-w-xl text-base leading-7 text-ink-soft sm:text-lg sm:leading-8">
-              Discover restaurants, explore delicious food and order your favorites with a personal AI food assistant.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link href={startHref} className={buttonClass("primary", "lg", "shadow-pop")}>
-                Start ordering <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <a href="#how" className={buttonClass("secondary", "lg")}>
-                Explore how it works <ArrowDown className="h-4 w-4" aria-hidden="true" />
-              </a>
-            </div>
-            <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-ink-soft">
-              <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-leaf" aria-hidden="true" /> Your preferences travel with you</span>
-              <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-leaf" aria-hidden="true" /> You confirm before an order is placed</span>
-            </div>
+      <main id="top">
+        <section className="hero-section">
+          <div className="hero-copy">
+            <motion.p className="eyebrow" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 }}><span className="eyebrow-star">✳</span> A little magic for your appetite</motion.p>
+            <h1 className="hero-title"><span className="masked-line"><motion.span initial={{ y: "110%" }} animate={{ y: 0 }} transition={{ duration: 0.85, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}>Cravings, meet</motion.span></span><span className="masked-line gold-line"><motion.span initial={{ y: "110%" }} animate={{ y: 0 }} transition={{ duration: 0.9, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}>your <em>Genie.</em></motion.span></span></h1>
+            <motion.p className="hero-description" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.58, duration: 0.65 }}>The right meal is closer than you think. Tell Genie what you’re in the mood for, and find a new favourite in a conversation.</motion.p>
+            <motion.div className="hero-actions" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.72 }}><Link href={startHref} className="tg-button tg-button-gold">Tell Genie what you crave <ArrowRight size={17} /></Link><Link href="#discover" className="tg-button tg-button-quiet">Explore the menu <ArrowDown size={15} /></Link></motion.div>
+            <div className="hero-proof"><span><Check size={14} /> Your preferences, remembered</span><span><Check size={14} /> You confirm every order</span></div>
+          </div>
+          <motion.div className="hero-visual" style={{ scale: heroScale, y: heroY }} initial={{ opacity: 0, x: 28 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.9, delay: 0.2 }}>
+            <div className="hero-image-wrap"><Image className="hero-image" src={FOOD.hero} alt="A richly dressed pasta dish, ready to share" fill sizes="(max-width: 700px) 88vw, 45vw" priority unoptimized /><div className="hero-image-shade" /><span className="image-caption">A GOOD PLACE TO START <i>✳</i></span></div>
+            <motion.div className="floating-note note-top" animate={{ y: [0, -7, 0] }} transition={{ duration: 4.4, repeat: Infinity, ease: "easeInOut" }}><span className="note-orbit"><Sparkles size={17} /></span><span><b>What sounds good?</b><small>Genie is listening</small></span></motion.div>
+            <motion.div className="floating-note note-bottom" animate={{ y: [0, 6, 0] }} transition={{ duration: 5.2, repeat: Infinity, ease: "easeInOut" }}><span className="note-status" /><span><b>Made for your mood</b><small>From first thought to first bite</small></span></motion.div>
+            <div className="hero-orbit orbit-one" /><div className="hero-orbit orbit-two" />
           </motion.div>
-
-          <motion.div initial={{ opacity: 0, scale: 0.97, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: 0.65, delay: 0.08 }} className="relative mx-auto w-full max-w-[650px]">
-            <div aria-hidden="true" className="absolute -right-10 -top-8 h-44 w-44 rounded-full bg-saffron-soft/80 blur-3xl" />
-            <div aria-hidden="true" className="absolute -bottom-10 -left-12 h-48 w-48 rounded-full bg-chili-soft/70 blur-3xl" />
-            <div className="relative overflow-hidden rounded-[2rem] border border-white/80 bg-paper p-3 shadow-pop sm:p-4">
-              <div className="relative aspect-[1.18] overflow-hidden rounded-[1.5rem]">
-                <FoodArtwork className="h-full w-full" priority />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/70 via-ink/20 to-transparent p-5 pt-20 text-white sm:p-7 sm:pt-24">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/75">A little inspiration</p>
-                  <p className="mt-1 font-display text-2xl font-semibold sm:text-3xl">Make room for something lovely.</p>
-                </div>
-                <div className="absolute left-4 top-4 flex items-center gap-2 rounded-full border border-white/70 bg-paper/90 px-3 py-2 text-xs font-semibold text-ink shadow-lift backdrop-blur sm:left-5 sm:top-5">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-chili text-white"><Sparkles className="h-3.5 w-3.5" aria-hidden="true" /></span>
-                  Meet your food genie
-                </div>
-              </div>
-              <div className="grid grid-cols-3 gap-2 px-1 pb-1 pt-3 sm:gap-3 sm:px-2 sm:pt-4">
-                <div className="rounded-xl bg-cream px-2.5 py-2.5 sm:px-3"><p className="text-[10px] font-bold uppercase tracking-wider text-ink-soft">Discover</p><p className="mt-0.5 text-xs font-semibold sm:text-sm">Good food</p></div>
-                <div className="rounded-xl bg-cream px-2.5 py-2.5 sm:px-3"><p className="text-[10px] font-bold uppercase tracking-wider text-ink-soft">Personalize</p><p className="mt-0.5 text-xs font-semibold sm:text-sm">Your way</p></div>
-                <div className="rounded-xl bg-cream px-2.5 py-2.5 sm:px-3"><p className="text-[10px] font-bold uppercase tracking-wider text-ink-soft">Confirm</p><p className="mt-0.5 text-xs font-semibold sm:text-sm">With clarity</p></div>
-              </div>
-            </div>
-          </motion.div>
+          <a href="#discover" className="hero-scroll"><span>Scroll to explore</span><span className="scroll-line" /></a>
+          <span className="hero-side-note">GOOD TASTE, GOOD INSTINCTS&nbsp; · &nbsp;EST. TG</span>
         </section>
 
-        <section id="how" className="scroll-mt-8 border-y border-line/70 bg-paper/60">
-          <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
-            <div className="max-w-xl">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-chili-dark">Simple by design</p>
-              <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-4xl">From craving to checkout, naturally.</h2>
-              <p className="mt-3 text-sm leading-6 text-ink-soft sm:text-base">Keep the conversation easy. Genie takes care of the details and brings you back in for the important decisions.</p>
-            </div>
-            <ol className="mt-9 grid gap-3 md:grid-cols-3">
-              {STEPS.map((step) => (
-                <li key={step.number} className="group rounded-2xl border border-line bg-white p-5 transition duration-200 hover:-translate-y-1 hover:shadow-lift sm:p-6">
-                  <div className="flex items-center justify-between"><span className="font-mono text-xs font-semibold tracking-widest text-chili">{step.number}</span><span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-cream text-chili"><step.icon className="h-5 w-5" aria-hidden="true" /></span></div>
-                  <h3 className="mt-5 font-display text-xl font-semibold">{step.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-ink-soft">{step.body}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
+        <section className="intro-strip" id="about"><p>Good food starts with<br /><span>a good feeling.</span></p><div><span className="intro-rule" /><p>Some days you know exactly what you want. Some days you need a little inspiration. Twiggy Genie helps you turn that first craving into a meal worth looking forward to.</p></div><Sparkles className="intro-spark" /></section>
+
+        <section className="discover-section" id="discover">
+          <div className="section-heading"><Reveal><p className="section-kicker">FOLLOW THE FLAVOUR <span>✳</span></p><h2>Good things<br />are <em>cooking.</em></h2></Reveal><Reveal delay={0.12} className="section-aside"><p>Big comfort, fresh ideas, and the little cravings you didn’t know you had. Start anywhere.</p><Link href={startHref} className="text-link">Find your next favourite <ArrowRight size={15} /></Link></Reveal></div>
+          <div className="category-grid">{CATEGORIES.map((item, index) => <Reveal key={item.name} delay={index * 0.09} className={`category-card ${item.className}`}><Link href={startHref} className="category-link"><Image src={item.image} alt={item.name} fill sizes="(max-width: 700px) 100vw, 33vw" unoptimized /><span className="category-shade" /><span className="category-number">0{index + 1} / CRAVING</span><span className="category-name">{item.name}<ArrowUpRight size={18} /></span></Link></Reveal>)}</div>
         </section>
 
-        <section className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-chili-dark">Made around your table</p>
-            <h2 className="mt-3 max-w-md font-display text-3xl font-semibold tracking-tight sm:text-4xl">A better way to decide what’s for dinner.</h2>
-            <p className="mt-4 max-w-md text-sm leading-6 text-ink-soft sm:text-base">Start with the way you eat, the amount you want to spend, or simply what sounds delicious.</p>
-            <Link href={startHref} className={buttonClass("primary", "md", "mt-6")}>Find your next meal <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-3">
-            {PREFERENCES.map((feature) => (
-              <article key={feature.title} className="rounded-2xl border border-line bg-paper p-5 sm:p-6">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-chili shadow-lift"><feature.icon className="h-5 w-5" aria-hidden="true" /></span>
-                <h3 className="mt-5 font-display text-lg font-semibold leading-snug">{feature.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-ink-soft">{feature.body}</p>
-              </article>
-            ))}
-          </div>
+        <section className="restaurant-section">
+          <div className="restaurant-heading"><div><p className="section-kicker">A FEW GOOD PLACES <span>✳</span></p><h2>Worth getting<br /><em>hungry for.</em></h2></div><p>Real places from the Twiggy Genie catalog, ready to explore with your Genie.</p></div>
+          {restaurants.length ? <div className="restaurant-grid">{restaurants.map((restaurant, index) => <TiltCard key={restaurant.id} restaurant={restaurant} index={index} href={startHref} />)}</div> : <div className="restaurant-empty"><span className="empty-spark"><Search size={18} /></span><p>There’s a whole menu of possibilities.</p><span>Tell Genie what you’re craving to discover what’s available near you.</span><Link href={startHref} className="text-link">Explore with Genie <ArrowRight size={15} /></Link></div>}
         </section>
 
-        <section className="px-5 pb-16 sm:px-8 sm:pb-20">
-          <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] bg-ink px-6 py-10 text-cream sm:px-10 sm:py-14 lg:px-16">
-            <div aria-hidden="true" className="absolute -right-16 -top-24 h-80 w-80 rounded-full border border-white/10" />
-            <div aria-hidden="true" className="absolute -right-4 -top-12 h-56 w-56 rounded-full border border-white/10" />
-            <div className="relative max-w-2xl">
-              <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-saffron"><MapPin className="h-4 w-4" aria-hidden="true" /> Bring your appetite</p>
-              <h2 className="mt-4 font-display text-3xl font-semibold leading-tight sm:text-4xl">Your next favorite meal starts with a wish.</h2>
-              <p className="mt-3 max-w-xl text-sm leading-6 text-cream/70 sm:text-base">Tell Genie what you’re in the mood for. You stay in control from the first suggestion to the final confirmation.</p>
-              <Link href={startHref} className={buttonClass("primary", "lg", "mt-7")}>Start ordering <ArrowRight className="h-4 w-4" aria-hidden="true" /></Link>
-            </div>
-          </div>
-        </section>
+        <section className="how-section" id="how"><div className="how-heading"><Reveal><p className="section-kicker">A BETTER KIND OF FOOD FINDER <span>✳</span></p><h2>From “hmm” to<br /><em>“that’s the one.”</em></h2></Reveal><Reveal delay={0.12}><p className="how-deck">No endless scrolling spiral. Just an easy conversation that gets you closer to the meal you actually want.</p></Reveal></div><div className="steps-list">{STEPS.map((step, index) => <Reveal key={step.number} delay={index * 0.09}><article className="step-row"><span className="step-number">{step.number}</span><span className="step-icon"><step.icon size={20} /></span><div className="step-copy"><h3>{step.title}</h3><p>{step.body}</p></div><ArrowUpRight className="step-arrow" size={20} /></article></Reveal>)}</div></section>
+
+        <section className="final-cta"><div className="cta-glow" /><div className="cta-content"><span className="cta-spark">✳</span><p className="section-kicker">YOUR NEXT GREAT MEAL IS CALLING</p><h2>Shall we find<br />you <em>something good?</em></h2><Link href={startHref} className="tg-button tg-button-gold">Start a conversation <ArrowRight size={17} /></Link><p className="cta-footnote">No pressure. Just possibilities.</p></div><div className="cta-decoration">TG<span>✳</span></div></section>
       </main>
 
-      <footer className="border-t border-line bg-paper/50">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-6 text-sm text-ink-soft sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <Logo />
-          <nav aria-label="Footer" className="flex flex-wrap gap-x-5 gap-y-2">
-            <Link href="/genie" className="hover:text-chili-dark">Genie</Link><Link href="/cart" className="hover:text-chili-dark">Cart</Link><Link href="/orders" className="hover:text-chili-dark">Orders</Link><Link href="/profile" className="hover:text-chili-dark">Profile</Link>
-          </nav>
-          <p className="text-xs">Delivery times are estimates.</p>
-        </div>
-      </footer>
+      <footer className="tg-footer"><Link href="/" className="brand-lockup"><LampMark className="brand-mark" /><span>Twiggy <b>Genie</b></span></Link><p>Good food finds its way.</p><nav aria-label="Footer navigation"><Link href="/genie">Genie</Link><Link href="/cart">Cart</Link><Link href="/orders">Orders</Link><Link href="/profile">Profile</Link></nav><span className="footer-copy">© Twiggy Genie</span></footer>
     </div>
   );
 }
+
+function SwarmCursor() { return <UseSwarm />; }
+function UseSwarm() { return useSwarmCursor(); }
